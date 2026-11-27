@@ -1,0 +1,40 @@
+// JSON for lalrpop, with lalrpop's built-in lexer. Builds the same `Json`
+// value as every other Rust row, in the reduce actions.
+use std::str::FromStr;
+use crate::json_libs::Json as JsonValue;
+grammar;
+
+pub Json: JsonValue = Value;
+
+Value: JsonValue = {
+    Object,
+    Array,
+    Str => JsonValue::Str(<>),
+    Num => JsonValue::Num(<>),
+    "true" => JsonValue::Bool(true),
+    "false" => JsonValue::Bool(false),
+    "null" => JsonValue::Null,
+};
+
+Array: JsonValue = "[" <Comma<Value>> "]" => JsonValue::Arr(<>);
+Object: JsonValue = "{" <Comma<Pair>> "}" => JsonValue::Obj(<>);
+Pair: (String, JsonValue) = <k:Str> ":" <v:Value> => (k, v);
+
+// Items separated by commas, with no trailing comma, as JSON has them.
+Comma<T>: Vec<T> = {
+    => Vec::new(),
+    Comma1<T>,
+};
+Comma1<T>: Vec<T> = {
+    <e:T> => vec![e],
+    <mut v:Comma1<T>> "," <e:T> => {
+        v.push(e);
+        v
+    },
+};
+
+Num: f64 = <s:r"-?(?:0|[1-9][0-9]*)(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?"> =>
+    f64::from_str(s).unwrap();
+// The unescaped string value (`crate::json_libs::json_str` strips the quotes and processes
+// the escapes) — byte-identical to every other row's `Json::Str`.
+Str: String = <s:r#""(?:[^"\\]|\\.)*""#> => crate::json_libs::json_str(s);

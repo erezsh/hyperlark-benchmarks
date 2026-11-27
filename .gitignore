@@ -1,0 +1,9 @@
+python/.venv*/
+js/node_modules/
+rust/target/
+rust/target-source/
+rust/patched/
+ab/
+__pycache__/
+results/
+.old

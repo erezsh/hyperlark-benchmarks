@@ -1,0 +1,52 @@
+// json.lalrpop's grammar, fed by a logos lexer through lalrpop's external-token
+// API, so the parser is measured apart from lalrpop's built-in lexer.
+use crate::json_libs::Json as JsonValue;
+use crate::json_libs::lalrpop::Tok;
+grammar;
+
+pub Json: JsonValue = Value;
+
+Value: JsonValue = {
+    Object,
+    Array,
+    <s:"str"> => JsonValue::Str(s),
+    <n:"num"> => JsonValue::Num(n),
+    "true" => JsonValue::Bool(true),
+    "false" => JsonValue::Bool(false),
+    "null" => JsonValue::Null,
+};
+
+Array: JsonValue = "[" <Comma<Value>> "]" => JsonValue::Arr(<>);
+Object: JsonValue = "{" <Comma<Pair>> "}" => JsonValue::Obj(<>);
+Pair: (String, JsonValue) = <k:"str"> ":" <v:Value> => (k, v);
+
+// Items separated by commas, with no trailing comma, as JSON has them.
+Comma<T>: Vec<T> = {
+    => Vec::new(),
+    Comma1<T>,
+};
+Comma1<T>: Vec<T> = {
+    <e:T> => vec![e],
+    <mut v:Comma1<T>> "," <e:T> => {
+        v.push(e);
+        v
+    },
+};
+
+extern {
+    type Location = usize;
+    type Error = ();
+    enum Tok {
+        "{" => Tok::LBrace,
+        "}" => Tok::RBrace,
+        "[" => Tok::LBrack,
+        "]" => Tok::RBrack,
+        ":" => Tok::Colon,
+        "," => Tok::Comma,
+        "true" => Tok::True,
+        "false" => Tok::False,
+        "null" => Tok::Null,
+        "str" => Tok::Str(<String>),
+        "num" => Tok::Num(<f64>),
+    }
+}

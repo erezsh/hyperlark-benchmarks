@@ -1,0 +1,18 @@
+// JSON, adapted from Lark's examples (MIT, see NOTICE).
+
+?start: value
+?value: object
+      | array
+      | ESCAPED_STRING   -> string
+      | SIGNED_NUMBER    -> number
+      | "true"           -> true
+      | "false"          -> false
+      | "null"           -> null
+array  : "[" [value ("," value)*] "]"
+object : "{" [pair ("," pair)*] "}"
+pair   : ESCAPED_STRING ":" value
+
+%import common.ESCAPED_STRING
+%import common.SIGNED_NUMBER
+%import common.WS
+%ignore WS

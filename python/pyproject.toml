@@ -1,0 +1,18 @@
+[project]
+name = "hyperlark-benchmarks-python"
+version = "0"
+requires-python = ">=3.10"
+dependencies = [
+    "hyperlark==0.1.0b4",
+    "lark==1.3.1",
+    "lark-cython==0.0.17",
+    "sly==0.5",
+    "parsimonious==0.11.0",
+]
+
+[tool.uv]
+package = false
+# uv's own CPython builds come with the C headers that lark-cython needs:
+# it publishes no wheel for CPython 3.14, so uv builds it from source.
+python-preference = "only-managed"
+exclude-newer = "2026-12-05T00:00:00Z"

@@ -1,0 +1,77 @@
+"""What every Python workload shares: the inputs, the timing, the row
+format, and the two ways of running a Lark-API parser."""
+import gc
+import json
+import math
+import pathlib
+import statistics
+import struct
+import time
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+INPUTS = ROOT / "inputs"
+GRAMMARS = INPUTS / "grammars"
+EXPECTED = json.loads((INPUTS / "expected.json").read_text(encoding="utf-8"))
+
+PARSE_WARMUP, PARSE_RUNS = 5, 25
+BUILD_WARMUP, BUILD_RUNS = 1, 5
+
+
+def read(path):
+    return pathlib.Path(path).read_text(encoding="utf-8")
+
+
+def timed(fn, warmup, runs):
+    """The wall time in seconds of each of `runs` calls after `warmup`.
+    Collects garbage first, so a row doesn't pay for what earlier rows left."""
+    gc.collect()
+    for _ in range(warmup):
+        fn()
+    times = []
+    for _ in range(runs):
+        t0 = time.perf_counter()
+        fn()
+        times.append(time.perf_counter() - t0)
+    return times
+
+
+def row(workload, lib, metric, targets, samples):
+    """One timed cell, in the format every leg writes."""
+    return {"workload": workload, "lib": lib, "metric": metric,
+            "bytes": sum(len(t.encode("utf-8")) for t in targets), "targets": len(targets),
+            "best_s": min(samples), "median_s": statistics.median(samples), "samples_s": samples}
+
+
+def fdiv(a, b):
+    # IEEE division, as in Rust and JavaScript.
+    if b == 0.0:
+        return math.nan if a == 0.0 or math.isnan(a) else math.copysign(math.inf, a) * math.copysign(1.0, b)
+    return a / b
+
+
+def same(a, b):
+    """Exactly the same float, or both NaN: every library and the reference do
+    the same IEEE operations in the same order."""
+    a, b = float(a), float(b)
+    if math.isnan(a) or math.isnan(b):
+        return math.isnan(a) and math.isnan(b)
+    return struct.pack("<d", a) == struct.pack("<d", b)
+
+
+def lalr(mod, grammar, make_t, **options):
+    # LALR computes the result during the parse: no tree is built.
+    p = mod.Lark(read(GRAMMARS / grammar), parser="lalr", maybe_placeholders=False,
+                 transformer=make_t(mod.Transformer)(), **options)
+    return p.parse
+
+
+def earley(mod, grammar, make_t):
+    # Earley takes no embedded transformer: parse to a tree, then transform it.
+    p = mod.Lark(read(GRAMMARS / grammar), parser="earley", maybe_placeholders=False)
+    t = make_t(mod.Transformer)()
+    return lambda text: t.transform(p.parse(text))
+
+
+def sly_runner(lexer_cls, parser_cls):
+    lx, ps = lexer_cls(), parser_cls()
+    return lambda text: ps.parse(lx.tokenize(text))

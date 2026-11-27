@@ -1,0 +1,6 @@
+// One string terminal, repeated: the lexer does nearly all the work.
+
+start: ESCAPED_STRING+
+
+%import common (WS_INLINE, ESCAPED_STRING)
+%ignore WS_INLINE

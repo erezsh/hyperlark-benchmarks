@@ -1,0 +1,13 @@
+// Sums and products with no precedence and no associativity, so a line with
+// n operators has one parse for each way to bracket them (Catalan(n) parses).
+
+start: e
+
+?e: e "+" e  -> add
+  | e "*" e  -> mul
+  | INT      -> number
+
+%import common.INT
+%import common.WS_INLINE
+
+%ignore WS_INLINE

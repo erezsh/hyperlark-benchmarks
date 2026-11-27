@@ -1,0 +1,12 @@
+// JSON for pest: the language of inputs/grammars/json.lark.
+WHITESPACE = _{ " " | "\t" | "\r" | "\n" }
+value = _{ object | array | string | number | boolean | null }
+object = { "{" ~ (pair ~ ("," ~ pair)*)? ~ "}" }
+pair = { string ~ ":" ~ value }
+array = { "[" ~ (value ~ ("," ~ value)*)? ~ "]" }
+string = @{ "\"" ~ (escape | (!("\"" | "\\") ~ ANY))* ~ "\"" }
+escape = _{ "\\" ~ ("\"" | "\\" | "/" | "b" | "f" | "n" | "r" | "t" | ("u" ~ ASCII_HEX_DIGIT{4})) }
+number = @{ "-"? ~ ("0" | (ASCII_NONZERO_DIGIT ~ ASCII_DIGIT*)) ~ ("." ~ ASCII_DIGIT+)? ~ (("e" | "E") ~ ("+" | "-")? ~ ASCII_DIGIT+)? }
+boolean = { "true" | "false" }
+null = { "null" }
+json = _{ SOI ~ value ~ EOI }

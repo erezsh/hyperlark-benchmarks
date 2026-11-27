@@ -1,0 +1,15 @@
+{
+  "name": "hyperlark-benchmarks-js",
+  "private": true,
+  "type": "module",
+  "description": "Hyperlark (WASM) against peggy, chevrotain and nearley.",
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "@hyperlark/hyperlark": "0.1.0-beta.4",
+    "chevrotain": "11.2.0",
+    "nearley": "2.20.1",
+    "peggy": "4.2.0"
+  }
+}

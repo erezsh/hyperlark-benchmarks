@@ -1,0 +1,41 @@
+// calc.lalrpop's grammar, fed by a logos lexer through lalrpop's external-token
+// API, so the parser is measured apart from lalrpop's built-in lexer.
+use crate::calc_libs::lalrpop::Tok;
+grammar;
+
+pub Calc: f64 = {
+    "ident" "=" <e:Sum> => e,
+    Sum,
+};
+Sum: f64 = {
+    <a:Sum> "+" <b:Product> => a + b,
+    <a:Sum> "-" <b:Product> => a - b,
+    Product,
+};
+Product: f64 = {
+    <a:Product> "*" <b:Atom> => a * b,
+    <a:Product> "/" <b:Atom> => a / b,
+    Atom,
+};
+Atom: f64 = {
+    "num",
+    "-" <a:Atom> => -a,
+    "(" <Sum> ")",
+    "ident" => 1.0,
+};
+
+extern {
+    type Location = usize;
+    type Error = ();
+    enum Tok {
+        "+" => Tok::Plus,
+        "-" => Tok::Minus,
+        "*" => Tok::Star,
+        "/" => Tok::Slash,
+        "=" => Tok::Eq,
+        "(" => Tok::LParen,
+        ")" => Tok::RParen,
+        "num" => Tok::Num(<f64>),
+        "ident" => Tok::Ident,
+    }
+}
