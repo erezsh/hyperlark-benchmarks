@@ -1,0 +1,8 @@
+{
+ "cpu": "Apple",
+ "arch": "aarch64",
+ "cores": 14,
+ "memory_gib": 17.8,
+ "os": "Ubuntu 26.04.1 LTS",
+ "kernel": "7.0.14"
+}

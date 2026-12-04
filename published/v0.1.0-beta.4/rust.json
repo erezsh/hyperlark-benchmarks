@@ -1,0 +1,160 @@
+{
+ "failed": [],
+ "harness_commit": "14675da43f99f08607039abf050720e0af507a73",
+ "harness_dirty": false,
+ "hyperlark": [
+  {
+   "from": "crates.io",
+   "name": "hyperlark",
+   "version": "0.1.0-beta.4"
+  },
+  {
+   "from": "crates.io",
+   "name": "hyperlark-prebuilt-aarch64-linux-gnu",
+   "version": "0.1.0-beta.4"
+  },
+  {
+   "from": "crates.io",
+   "name": "hyperlark-types",
+   "version": "0.1.0-beta.4"
+  }
+ ],
+ "method": {
+  "runs": 50,
+  "warmup": 10
+ },
+ "runtime": "rustc 1.96.0 (ac68faa20 2026-05-25)",
+ "schema": 1,
+ "versions": {
+  "chumsky": "0.9.3",
+  "lalrpop": "0.22.2",
+  "lalrpop-util": "0.22.2",
+  "logos": "0.14.4",
+  "nom": "7.1.3",
+  "pest": "2.8.7",
+  "tree-sitter": "0.24.7",
+  "tree-sitter-json": "0.24.8"
+ },
+ "rows": [
+  {
+   "workload": "json",
+   "lib": "hyperlark",
+   "metric": "parse",
+   "bytes": 133798,
+   "targets": 1,
+   "best_s": 0.002287083
+  },
+  {
+   "workload": "json",
+   "lib": "hyperlark-tree",
+   "metric": "parse",
+   "bytes": 133798,
+   "targets": 1,
+   "best_s": 0.002786083
+  },
+  {
+   "workload": "json",
+   "lib": "hyperlark-earley",
+   "metric": "parse",
+   "bytes": 133798,
+   "targets": 1,
+   "best_s": 0.030973041
+  },
+  {
+   "workload": "json",
+   "lib": "pest",
+   "metric": "parse",
+   "bytes": 133798,
+   "targets": 1,
+   "best_s": 0.0017255
+  },
+  {
+   "workload": "json",
+   "lib": "nom",
+   "metric": "parse",
+   "bytes": 133798,
+   "targets": 1,
+   "best_s": 0.000701792
+  },
+  {
+   "workload": "json",
+   "lib": "chumsky",
+   "metric": "parse",
+   "bytes": 133798,
+   "targets": 1,
+   "best_s": 0.010464958
+  },
+  {
+   "workload": "json",
+   "lib": "tree-sitter",
+   "metric": "parse",
+   "bytes": 133798,
+   "targets": 1,
+   "best_s": 0.009424959
+  },
+  {
+   "workload": "json",
+   "lib": "lalrpop-builtin-lexer",
+   "metric": "parse",
+   "bytes": 133798,
+   "targets": 1,
+   "best_s": 0.001574208
+  },
+  {
+   "workload": "json",
+   "lib": "lalrpop-logos-lexer",
+   "metric": "parse",
+   "bytes": 133798,
+   "targets": 1,
+   "best_s": 0.001078875
+  },
+  {
+   "workload": "calc",
+   "lib": "hyperlark",
+   "metric": "parse",
+   "bytes": 84550,
+   "targets": 720,
+   "best_s": 0.002530584
+  },
+  {
+   "workload": "calc",
+   "lib": "hyperlark-tree",
+   "metric": "parse",
+   "bytes": 84550,
+   "targets": 720,
+   "best_s": 0.003230792
+  },
+  {
+   "workload": "calc",
+   "lib": "hyperlark-earley",
+   "metric": "parse",
+   "bytes": 84550,
+   "targets": 720,
+   "best_s": 0.037083041
+  },
+  {
+   "workload": "calc",
+   "lib": "nom",
+   "metric": "parse",
+   "bytes": 84550,
+   "targets": 720,
+   "best_s": 0.000414833
+  },
+  {
+   "workload": "calc",
+   "lib": "lalrpop-builtin-lexer",
+   "metric": "parse",
+   "bytes": 84550,
+   "targets": 720,
+   "best_s": 0.004631791
+  },
+  {
+   "workload": "calc",
+   "lib": "lalrpop-logos-lexer",
+   "metric": "parse",
+   "bytes": 84550,
+   "targets": 720,
+   "best_s": 0.000708125
+  }
+ ]
+}

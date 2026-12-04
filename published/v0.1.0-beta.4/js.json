@@ -1,0 +1,201 @@
+{
+ "schema": 1,
+ "harness_commit": "14675da43f99f08607039abf050720e0af507a73",
+ "harness_dirty": false,
+ "hyperlark": [
+  {
+   "name": "@hyperlark/hyperlark",
+   "version": "0.1.0-beta.4",
+   "from": "npm"
+  }
+ ],
+ "versions": {
+  "peggy": "4.2.0",
+  "chevrotain": "11.2.0",
+  "nearley": "2.20.1"
+ },
+ "runtime": "Node v22.22.1",
+ "method": {
+  "warmup": 5,
+  "runs": 25
+ },
+ "failed": [],
+ "rows": [
+  {
+   "workload": "json",
+   "lib": "JSON.parse",
+   "metric": "parse",
+   "bytes": 133798,
+   "targets": 1,
+   "best_s": 0.0005863750000000039
+  },
+  {
+   "workload": "json",
+   "lib": "hyperlark",
+   "metric": "parse",
+   "bytes": 133798,
+   "targets": 1,
+   "best_s": 0.004640874999999994
+  },
+  {
+   "workload": "json",
+   "lib": "hyperlark-tree",
+   "metric": "parse",
+   "bytes": 133798,
+   "targets": 1,
+   "best_s": 0.005508959000000004
+  },
+  {
+   "workload": "scan",
+   "lib": "JSON.parse",
+   "metric": "parse",
+   "bytes": 1086071,
+   "targets": 1,
+   "best_s": 0.00025912499999992635
+  },
+  {
+   "workload": "scan",
+   "lib": "hyperlark",
+   "metric": "parse",
+   "bytes": 1086071,
+   "targets": 1,
+   "best_s": 0.002649541999999997
+  },
+  {
+   "workload": "scan",
+   "lib": "hyperlark-tree",
+   "metric": "parse",
+   "bytes": 1086071,
+   "targets": 1,
+   "best_s": 0.0026422079999999823
+  },
+  {
+   "workload": "json",
+   "lib": "hyperlark-earley",
+   "metric": "parse",
+   "bytes": 133798,
+   "targets": 1,
+   "best_s": 0.04520162499999992
+  },
+  {
+   "workload": "json",
+   "lib": "peggy",
+   "metric": "parse",
+   "bytes": 133798,
+   "targets": 1,
+   "best_s": 0.005637416999999914
+  },
+  {
+   "workload": "scan",
+   "lib": "peggy",
+   "metric": "parse",
+   "bytes": 1086071,
+   "targets": 1,
+   "best_s": 0.0182661250000001
+  },
+  {
+   "workload": "json",
+   "lib": "chevrotain",
+   "metric": "parse",
+   "bytes": 133798,
+   "targets": 1,
+   "best_s": 0.003564125000000331
+  },
+  {
+   "workload": "scan",
+   "lib": "chevrotain",
+   "metric": "parse",
+   "bytes": 1086071,
+   "targets": 1,
+   "best_s": 0.0033429160000000594
+  },
+  {
+   "workload": "calc",
+   "lib": "hyperlark",
+   "metric": "parse",
+   "bytes": 84550,
+   "targets": 720,
+   "best_s": 0.0052725830000003955
+  },
+  {
+   "workload": "calc",
+   "lib": "hyperlark-tree",
+   "metric": "parse",
+   "bytes": 84550,
+   "targets": 720,
+   "best_s": 0.006513249999999971
+  },
+  {
+   "workload": "calc",
+   "lib": "hyperlark-earley",
+   "metric": "parse",
+   "bytes": 84550,
+   "targets": 720,
+   "best_s": 0.05646804199999951
+  },
+  {
+   "workload": "calc",
+   "lib": "hyperlark-earley-basic",
+   "metric": "parse",
+   "bytes": 84550,
+   "targets": 720,
+   "best_s": 0.037878459000000475
+  },
+  {
+   "workload": "calc",
+   "lib": "hyperlark-earley-complete",
+   "metric": "parse",
+   "bytes": 84550,
+   "targets": 720,
+   "best_s": 0.07756066699999974
+  },
+  {
+   "workload": "calc",
+   "lib": "peggy",
+   "metric": "parse",
+   "bytes": 84550,
+   "targets": 720,
+   "best_s": 0.005317957999999635
+  },
+  {
+   "workload": "calc",
+   "lib": "chevrotain",
+   "metric": "parse",
+   "bytes": 84550,
+   "targets": 720,
+   "best_s": 0.00459520799999882
+  },
+  {
+   "workload": "calc",
+   "lib": "nearley-scannerless",
+   "metric": "parse",
+   "bytes": 84550,
+   "targets": 720,
+   "best_s": 0.07520645800000057
+  },
+  {
+   "workload": "calc",
+   "lib": "nearley",
+   "metric": "parse",
+   "bytes": 84550,
+   "targets": 720,
+   "best_s": 0.015449000000000523
+  },
+  {
+   "workload": "ambig",
+   "lib": "hyperlark",
+   "metric": "parse",
+   "bytes": 324,
+   "targets": 12,
+   "best_s": 0.005556000000000495
+  },
+  {
+   "workload": "ambig",
+   "lib": "nearley",
+   "metric": "parse",
+   "bytes": 324,
+   "targets": 12,
+   "best_s": 0.005459541000000172
+  }
+ ]
+}

@@ -1,0 +1,95 @@
+{
+ "failed": [],
+ "harness_commit": "14675da43f99f08607039abf050720e0af507a73",
+ "harness_dirty": false,
+ "hyperlark": [
+  {
+   "from": "Hyperlark Source v0.1.0-beta.4",
+   "name": "hyperlark",
+   "version": "0.1.0-beta.4"
+  },
+  {
+   "from": "Hyperlark Source v0.1.0-beta.4",
+   "name": "hyperlark-core",
+   "version": "0.1.0-beta.4"
+  },
+  {
+   "from": "Hyperlark Source v0.1.0-beta.4",
+   "name": "hyperlark-types",
+   "version": "0.1.0-beta.4"
+  }
+ ],
+ "method": {
+  "runs": 50,
+  "warmup": 10
+ },
+ "runtime": "rustc 1.96.0 (ac68faa20 2026-05-25)",
+ "schema": 1,
+ "versions": {},
+ "rows": [
+  {
+   "workload": "json",
+   "lib": "hyperlark",
+   "metric": "parse",
+   "bytes": 133798,
+   "targets": 1,
+   "best_s": 0.002294917
+  },
+  {
+   "workload": "json",
+   "lib": "hyperlark-tree",
+   "metric": "parse",
+   "bytes": 133798,
+   "targets": 1,
+   "best_s": 0.002673667
+  },
+  {
+   "workload": "json",
+   "lib": "hyperlark-earley",
+   "metric": "parse",
+   "bytes": 133798,
+   "targets": 1,
+   "best_s": 0.032368709
+  },
+  {
+   "workload": "json",
+   "lib": "hyperlark-core-fold",
+   "metric": "parse",
+   "bytes": 133798,
+   "targets": 1,
+   "best_s": 0.002163209
+  },
+  {
+   "workload": "calc",
+   "lib": "hyperlark",
+   "metric": "parse",
+   "bytes": 84550,
+   "targets": 720,
+   "best_s": 0.002466708
+  },
+  {
+   "workload": "calc",
+   "lib": "hyperlark-tree",
+   "metric": "parse",
+   "bytes": 84550,
+   "targets": 720,
+   "best_s": 0.003018958
+  },
+  {
+   "workload": "calc",
+   "lib": "hyperlark-earley",
+   "metric": "parse",
+   "bytes": 84550,
+   "targets": 720,
+   "best_s": 0.0365495
+  },
+  {
+   "workload": "calc",
+   "lib": "hyperlark-core-fold",
+   "metric": "parse",
+   "bytes": 84550,
+   "targets": 720,
+   "best_s": 0.002437333
+  }
+ ]
+}
