@@ -1,7 +1,8 @@
 //! Rust: Hyperlark against pest, nom, chumsky, tree-sitter and lalrpop, and
 //! Hyperlark's Earley against bnf, santiago, rustemo and tree-sitter on an
-//! ambiguous grammar, and against bnf, santiago and rustemo on C read with no
-//! symbol table.
+//! ambiguous grammar, against bnf, santiago and rustemo on C read with no
+//! symbol table, and against bnf and santiago on ATIS, an English grammar
+//! of 4,592 rules.
 //!
 //! Writes results/rust.json (or the path given). Each library is timed in a
 //! binary of its own (src/bin/<library>/), which this one runs in turn: the
@@ -11,13 +12,13 @@
 //! build the same `Json` value as serde_json, whose digest must match
 //! inputs/expected.json; on calc every answer must match it; on the
 //! ambiguous lines the sorted values of every parse must match it, and a
-//! chosen parse must be one of its line's parses; on C a parse must be one of
-//! its declaration's parses under the grammar. A library that
-//! disagrees is not timed, and the run exits non-zero. A source build
+//! chosen parse must be one of its line's parses; on C and
+//! ATIS a parse must be one of its text's parses under the grammar. A library
+//! that disagrees is not timed, and the run exits non-zero. A source build
 //! (feature `source`, run.sh's rust-source leg) times only Hyperlark, and adds
 //! rows that call hyperlark-core directly (`hyperlark-core-*`).
 //!
-//!     python3 ../tools/c.py  # once: the C workload's files
+//!     python3 ../tools/c.py && python3 ../tools/atis.py  # once: the C and ATIS files
 //!     cargo build --release --bins && cargo run --release -- [out.json]
 
 use std::path::PathBuf;

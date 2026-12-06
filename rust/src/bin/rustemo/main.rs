@@ -39,7 +39,7 @@ struct CNames {
 
 impl CNames {
     fn new(w: &CWorkload) -> CNames {
-        let rules = w.rules().iter().map(|(lhs, _)| (camel(lhs), lhs.clone()));
+        let rules = w.trees.rules().iter().map(|(lhs, _)| (camel(lhs), lhs.clone()));
         let terminals = w.terminals.iter().map(|(n, _, _)| (format!("T{}", camel(n)), n.clone()));
         CNames { by_name: rules.chain(terminals).collect(), terminals: Vec::new(), rules: Vec::new() }
     }

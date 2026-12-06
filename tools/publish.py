@@ -41,6 +41,9 @@ TABLES = {
                  ("ambig_resolve", "parse"): ("hyperlark", "lark", "parglare", "spark-parser", "nltk")}
               # C (tools/c.py).
               | {("c", "parse"): ("hyperlark", "lark", "parglare", "spark-parser", "nltk")}
+              # ATIS (tools/atis.py). parglare's tables for it don't build in ten minutes.
+              | {("atis", "parse"): ("hyperlark", "lark", "nltk"),
+                 ("atis_resolve", "parse"): ("hyperlark", "lark", "spark-parser", "nltk")}
               # lark-cython takes no postlex, so python_medium (an Indenter) has no lark-cython row.
               | {(w, m): ("hyperlark", "lark") + (("lark-cython",) if w != "python_medium" else ())
                  for w in BUILDS for m in (*BUILD_METRICS, "parse")},
@@ -52,8 +55,10 @@ TABLES = {
         ("ambig", "parse"): ("hyperlark", "nearley"),
         # lezer returns one parse, so it has no ambig row.
         ("ambig_resolve", "parse"): ("hyperlark", "nearley", "lezer"),
-        # lezer would need every conflict of the C grammar marked by hand.
+        # lezer would need every conflict of these grammars marked by hand.
         ("c", "parse"): ("hyperlark", "nearley"),
+        ("atis", "parse"): ("hyperlark", "nearley"),
+        ("atis_resolve", "parse"): ("hyperlark", "nearley"),
     },
     "rust": {
         ("json", "parse"): ("hyperlark", "hyperlark-tree", "hyperlark-earley", "pest", "nom", "chumsky", "tree-sitter",
@@ -62,16 +67,19 @@ TABLES = {
                             "lalrpop-logos-lexer"),
         ("ambig", "parse"): ("hyperlark", "bnf", "rustemo"),
         # tree-sitter returns one parse, and santiago misses some parses, so
-        # neither has an ambig row.
+        # neither has an ambig row, nor santiago an atis row.
         ("ambig_resolve", "parse"): ("hyperlark", "bnf", "rustemo", "tree-sitter", "santiago"),
-        # tree-sitter would need every conflict of the C grammar declared by
-        # hand.
+        # tree-sitter would need every conflict of these grammars declared by
+        # hand. rustemo's generator doesn't finish ATIS's tables in twenty
+        # minutes.
         ("c", "parse"): ("hyperlark", "bnf", "rustemo", "santiago"),
+        ("atis", "parse"): ("hyperlark", "bnf"),
+        ("atis_resolve", "parse"): ("hyperlark", "bnf", "santiago"),
     },
     # Hyperlark's rows only, and hyperlark-core's.
     "rust-source": {(w, "parse"): ("hyperlark", "hyperlark-tree", "hyperlark-earley", "hyperlark-core-fold")
                     for w in ("json", "calc")}
-                   | {(w, "parse"): ("hyperlark",) for w in ("ambig", "ambig_resolve", "c")},
+                   | {(w, "parse"): ("hyperlark",) for w in ("ambig", "ambig_resolve", "c", "atis", "atis_resolve")},
 }
 MIN_RUNS = 3
 # The most that a library's time relative to Hyperlark's, in one table, may

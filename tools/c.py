@@ -25,15 +25,13 @@ inputs/tree_sitter_lexer.i. Each top-level declaration is parsed on its own.
 
     python3 tools/c.py
 """
-import hashlib
 import html
 import json
-import os
 import pathlib
 import re
 import sys
-import tempfile
-import urllib.request
+
+import grammars
 
 URL = "https://www.quut.com/c/ANSI-C-grammar-y-2011.html"
 SHA256 = "279749f4f81b404c0f4e28c5dedd7e15e8a084c00bc7bb9c23397b688fb4d1c7"
@@ -85,25 +83,6 @@ PATTERNS = {
     "STRING_LITERAL": rf"{STRING}(?:\s*{STRING})*",
 }
 BLANK = r"\s+"
-
-
-def fetch():
-    """The page's bytes: the copy in inputs/c/ when it has the digest, else a
-    new download, which must have it."""
-    if PAGE.exists():
-        data = PAGE.read_bytes()
-        if hashlib.sha256(data).hexdigest() == SHA256:
-            return data
-    with urllib.request.urlopen(URL, timeout=60) as response:
-        data = response.read()
-    got = hashlib.sha256(data).hexdigest()
-    if got != SHA256:
-        sys.exit(f"c.py: {URL} has sha256 {got}, not {SHA256}")
-    OUT.mkdir(parents=True, exist_ok=True)
-    with tempfile.NamedTemporaryFile(dir=OUT, delete=False) as f:
-        f.write(data)
-    os.replace(f.name, PAGE)
-    return data
 
 
 def read_yacc(page):
@@ -215,40 +194,17 @@ def declarations(text, scanner):
     return out
 
 
-def lark(rules, start, terms):
-    """For Hyperlark and Lark: every terminal named, so each one stays in
-    the tree, and blanks ignored. `?start` passes on the start rule's tree,
-    so the root is the start symbol's node."""
+def lark_terminals(terms):
+    """The terminals' lines in c.lark, with blanks ignored."""
     def pattern(kind, text):
         return json.dumps(text) if kind == "string" else f"/{text}/"
-    lines = [f"?start: {start}"]
-    lines += [f"{lhs}: " + "\n    | ".join(" ".join(a) for a in alts) for lhs, alts in rules.items()]
     # A float can start as an integer does (`1.5`). The other scanners try
     # F_CONSTANT before I_CONSTANT. Lark's lexer orders patterns of the same
     # priority by the longest match each can make, then by the length of the
     # regex: both match without limit, and I_CONSTANT's regex is longer, so
     # it would go first.
     priority = {"F_CONSTANT": ".2"}
-    lines += [f"{n}{priority.get(n, '')}: {pattern(*terms[n])}" for n in terms]
-    lines += [f"%ignore /{BLANK}/"]
-    return "\n".join(lines) + "\n"
-
-
-def nltk(rules, start):
-    """For NLTK, whose terminals are tokens: each terminal's name, quoted.
-    The start rule comes first."""
-    sym = lambda s: s if s in rules else f"'{s}'"
-    order = sorted(rules, key=lambda lhs: lhs != start)
-    return "\n".join(f"{lhs} -> " + " | ".join(" ".join(map(sym, a)) for a in rules[lhs]) for lhs in order) + "\n"
-
-
-def bnf(rules, start):
-    """For bnf, which reads characters: each terminal's name with a blank
-    after it. A declaration is read as its terminals' names, each with a
-    blank after it."""
-    sym = lambda s: f"<{s}>" if s in rules else f'"{s} "'
-    order = sorted(rules, key=lambda lhs: lhs != start)
-    return "\n".join(f"<{lhs}> ::= " + " | ".join(" ".join(map(sym, a)) for a in rules[lhs]) for lhs in order) + "\n"
+    return [*(f"{n}{priority.get(n, '')}: {pattern(*terms[n])}" for n in terms), f"%ignore /{BLANK}/"]
 
 
 def parglare(rules, start, terms):
@@ -257,7 +213,7 @@ def parglare(rules, start, terms):
     parglare's own lexer tries only the tokens that the parser expects at a
     point, so after `(length)` read as a cast it would take `&&` as two `&`;
     C's lexer takes the longest token wherever it is."""
-    order = sorted(rules, key=lambda lhs: lhs != start)
+    order = grammars.start_first(rules, start)
     lines = [f"{lhs}: " + "\n    | ".join(" ".join(a) for a in rules[lhs]) + ";" for lhs in order]
     lines += ["", "terminals"] + [f"{n}: ;" for n in terms]
     return "\n".join(lines) + "\n"
@@ -275,7 +231,7 @@ def rustemo(rules, start, terms):
         if kind == "string":
             return "'" + text.replace("\\", "\\\\").replace("'", "\\'") + "'"
         return "/" + text.replace("/", "\\/") + "/"
-    order = sorted(rules, key=lambda lhs: lhs != start)
+    order = grammars.start_first(rules, start)
     lines = [f"{camel(lhs)}: " + "\n    | ".join(" ".join(map(sym, a)) for a in rules[lhs]) + ";" for lhs in order]
     lines += ["", "terminals"] + [f"{term(n)}: {pattern(*terms[n])};" for n in terms]
     lines += [r"KEYWORD: /\w+/;"]
@@ -283,7 +239,7 @@ def rustemo(rules, start, terms):
 
 
 def main():
-    rules = without_typedefs(read_yacc(fetch()))
+    rules = without_typedefs(read_yacc(grammars.fetch(URL, SHA256, PAGE)))
     terms = terminals(rules)
     scanner = tokenizer(terms)
     text = INPUT.read_text(encoding="utf-8")
@@ -293,20 +249,15 @@ def main():
         decls.append([d, toks])
     data = {"source": URL, "sha256": SHA256, "input": INPUT.name, "start": START, "rules": rules,
             "terminals": {n: list(v) for n, v in terms.items()}, "blank": BLANK,
-            "declarations": decls}
-    files = {
+            "texts": decls}
+    grammars.write({
         OUT / "c.json": json.dumps(data, indent=1) + "\n",
-        OUT / "c.lark": lark(rules, START, terms),
-        OUT / "c.cfg": nltk(rules, START),
-        OUT / "c.bnf": bnf(rules, START),
+        OUT / "c.lark": grammars.lark(rules, START, lark_terminals(terms)),
+        OUT / "c.cfg": grammars.nltk(rules, START),
+        OUT / "c.bnf": grammars.bnf(rules, START),
         OUT / "c.pg": parglare(rules, START, terms),
         RUSTEMO: rustemo(rules, START, terms),
-    }
-    OUT.mkdir(parents=True, exist_ok=True)
-    for path, content in files.items():
-        # Written only when it changes, so a build that reads it isn't redone.
-        if not path.exists() or path.read_text(encoding="utf-8") != content:
-            path.write_text(content, encoding="utf-8")
+    })
 
 
 if __name__ == "__main__":

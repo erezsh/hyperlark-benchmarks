@@ -1,15 +1,15 @@
 //! Hyperlark's rows. `hyperlark` computes the value during the parse and
 //! builds no tree; `hyperlark-tree` builds the tree, then folds it. On the
-//! ambiguous workloads, `hyperlark` is Earley (ambig.rs), and on C too
-//! (c.rs). A source build
-//! (feature `source`) adds rows that call hyperlark-core directly.
+//! ambiguous workloads, `hyperlark` is Earley (ambig.rs), and on C and ATIS
+//! too (tree.rs). A source build (feature `source`) adds rows that call
+//! hyperlark-core directly.
 use hyperlark::{Ambiguity, Lark, LarkOptions, LexerSpec, ParserKind};
-use harness::{AmbigWorkload, CWorkload, CalcWorkload, JsonWorkload};
+use harness::{AmbigWorkload, AtisWorkload, CWorkload, CalcWorkload, JsonWorkload};
 
 mod ambig;
-mod c;
 mod calc;
 mod json;
+mod tree;
 
 fn hyperlark(grammar: &str, parser: ParserKind) -> Lark {
     let options = LarkOptions {
@@ -20,7 +20,7 @@ fn hyperlark(grammar: &str, parser: ParserKind) -> Lark {
     Lark::from_lark_source(grammar, options).expect("build the Hyperlark parser")
 }
 
-/// Earley with the `basic` lexer, for the ambiguous workloads and C.
+/// Earley with the `basic` lexer, for the ambiguous workloads, C and ATIS.
 fn hyperlark_ambig(grammar: &str, ambiguity: Ambiguity) -> Lark {
     let options = LarkOptions {
         parser: Some(ParserKind::Earley),
@@ -65,8 +65,14 @@ fn main() {
         w.resolve_row(run, "hyperlark", |l| resolve.parse(l).unwrap().fold(&mut ambig::TheParse));
 
         let w = CWorkload::load();
-        let resolve = hyperlark_ambig(&w.grammar, Ambiguity::Resolve);
-        w.resolve_row(run, "hyperlark", |t| resolve.parse(t).unwrap().fold(&mut c::Tree));
+        let resolve = hyperlark_ambig(&w.trees.grammar, Ambiguity::Resolve);
+        w.resolve_row(run, "hyperlark", |t| resolve.parse(t).unwrap().fold(&mut tree::TheParse));
+
+        let w = AtisWorkload::load();
+        let every = hyperlark_ambig(&w.trees.grammar, Ambiguity::Explicit);
+        let resolve = hyperlark_ambig(&w.trees.grammar, Ambiguity::Resolve);
+        w.every_parse_row(run, "hyperlark", |s| every.parse(s).unwrap().fold(&mut tree::EveryParse));
+        w.resolve_row(run, "hyperlark", |s| resolve.parse(s).unwrap().fold(&mut tree::TheParse));
     });
 }
 

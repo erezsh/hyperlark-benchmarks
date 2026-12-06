@@ -140,8 +140,10 @@ done
 python3 "$here/tools/expected.py" --check
 # The C grammar isn't carried here (it has no license): fetched, checked
 # against a fixed digest, and written in each library's form under inputs/c/,
-# with the declarations of inputs/tree_sitter_lexer.i.
+# with the declarations of inputs/tree_sitter_lexer.i. The same for ATIS, an
+# English grammar and its test sentences, under inputs/atis/.
 python3 "$here/tools/c.py"
+python3 "$here/tools/atis.py"
 # The harness's commit, and whether its tree has changes: recorded once for
 # every leg, and compared again after the legs. Outside a git checkout of
 # this repository nothing is recorded.

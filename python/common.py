@@ -19,7 +19,7 @@ EXPECTED = json.loads((INPUTS / "expected.json").read_text(encoding="utf-8"))
 PARSE_WARMUP, PARSE_RUNS = 5, 25
 BUILD_WARMUP, BUILD_RUNS = 1, 5
 # Workloads that take seconds a run for some libraries, and their counts.
-SLOW_WORKLOADS = ("c",)
+SLOW_WORKLOADS = ("c", "atis", "atis_resolve")
 SLOW_WARMUP, SLOW_RUNS = 1, 5
 
 

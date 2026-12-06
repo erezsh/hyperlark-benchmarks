@@ -7,5 +7,6 @@ ab/
 __pycache__/
 results/
 .old
+inputs/atis/
 inputs/c/
 rust/src/bin/rustemo/c_parse.rustemo

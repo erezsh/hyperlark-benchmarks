@@ -14,12 +14,13 @@ under test are pinned in the lock files:
 | Rust | crates.io `hyperlark` | 0.1.0-beta.5 |
 | Rust, built from Hyperlark Source | a Hyperlark Source checkout | v0.1.0-beta.5 (the checkout's tag) |
 
-Lark is installed from a commit on its `master` branch, 70bc2f7, and not from
-its latest release, 1.3.1. `master` has a faster Earley parser that is not in
-a release yet: on the C workload, Lark's Earley parser takes about a third of
-the time it takes in 1.3.1. Lark's other rows are about the same on both. The
-results record Lark's version as `master at 70bc2f7`, because the version
-string at that commit still reads 1.3.1.
+Lark is installed from a commit on its `master` branch, 70bc2f7, and not
+from its latest release, 1.3.1. `master` has a faster Earley parser that is
+not in a release yet: on the C workload, Lark's Earley parser takes about a
+third of the time it takes in 1.3.1, and on both ATIS workloads about a
+twentieth. Lark's other rows are about the same on both. The results record
+Lark's version as `master at 70bc2f7`, because the version string at that
+commit still reads 1.3.1.
 
 ## Requirements
 
@@ -41,13 +42,16 @@ string at that commit still reads 1.3.1.
 - `python3` and `sha256sum`, for the tools.
 - `git`, which uv uses to fetch Lark.
 - Network access to PyPI, the npm registry, crates.io,
-  static.rust-lang.org, GitHub and www.quut.com. uv fetches Lark from
-  GitHub, and downloads its CPython unless it already has it. Recent uv
-  versions try releases.astral.sh first for CPython, and fall back to
-  GitHub when they can't reach that host. `tools/c.py` fetches the C
-  grammar from www.quut.com.
+  static.rust-lang.org, GitHub, www.quut.com and
+  raw.githubusercontent.com. uv fetches Lark from GitHub, and downloads its
+  CPython unless it already has it. Recent uv versions try
+  releases.astral.sh first for CPython, and fall back to GitHub when they
+  can't reach that host. `tools/c.py` fetches the C grammar from
+  www.quut.com, and `tools/atis.py` fetches ATIS from
+  raw.githubusercontent.com.
 - About 400 MB of disk in the checkout, and about 500 MB more for Rust
-  1.96.0 if rustup doesn't have it yet. A first run takes a few minutes.
+  1.96.0 if rustup doesn't have it yet. A run of every leg takes about 8
+  minutes, and a first run takes longer, because it downloads and builds.
 
 ## Running
 
@@ -83,7 +87,8 @@ finished, and `run.sh` exits non-zero.
    `inputs/expected.json` holds the answer that each workload must produce.
    `tools/expected.py` computes it: JSON through Python's standard `json`
    module, calc through a small evaluator in that file. For the ambiguous
-   workloads it enumerates every way to bracket each line. `run.sh` runs
+   workloads it enumerates every way to bracket each line. The number of
+   parses of each ATIS sentence is published with the grammar. `run.sh` runs
    `tools/expected.py --check`, which fails if the file is out of date.
    `json_large.json` repeats a key in 7 objects, and the JSON digest counts
    every member, repeated keys included.
@@ -110,6 +115,13 @@ finished, and `run.sh` exits non-zero.
      parse of the declaration under the grammar: its root is the start
      symbol, each node and its children's symbols are a rule, and its
      tokens, read left to right, are the declaration's tokens.
+   - The ATIS workloads, in every leg: in `atis`, the result is every parse
+     of each sentence, each parse as a tree of its own. There must be as
+     many trees as the number published for the sentence, no two trees
+     may be the same, and each tree must be a parse of the sentence under
+     the grammar, by the same rules as in `c`. In `atis_resolve`, each
+     library returns the one parse that it chooses for each sentence, and
+     that tree must be a parse of the sentence in the same way.
 
    A library that fails the check or raises an error is not timed. It is
    listed under `failed` in its leg's JSON and in the report, and `run.sh`
@@ -134,9 +146,9 @@ finished, and `run.sh` exits non-zero.
 - The timed loop does warm-up runs, then records the best of N runs. Python
   and JavaScript do 25 runs after 5 warm-up runs. Rust does 50 after 10. The
   median is recorded too, as `median_s`.
-- `c` takes seconds a run for some libraries, so every leg times it with 5
-  runs after 1 warm-up run. The legs record this in their
-  method as `slow_workloads`, `slow_warmup` and `slow_runs`.
+- `c`, `atis` and `atis_resolve` take seconds a run for some libraries, so
+  every leg times them with 5 runs after 1 warm-up run. The legs record this
+  in their method as `slow_workloads`, `slow_warmup` and `slow_runs`.
 - JavaScript: the timed loop keeps the value that each parse returns in a
   variable, and does not read it. Keeping the value is enough to stop an
   engine from skipping the work of building it. Reading the whole value
@@ -190,6 +202,13 @@ finished, and `run.sh` exits non-zero.
   build the value of each parse during the parse, so `results` holds the
   13,818 values. When several parses share a part, nearley builds the value
   of that part once and reuses it.
+- In `atis`, every library ends with the same 4,725 trees. Hyperlark and Lark
+  return one shared tree that holds all the parses of a sentence, and the
+  transformer, walk or fold builds the tree of each parse from it. NLTK and
+  bnf yield one tree for each parse, and the harness builds its own form of
+  each. nearley's postprocessors build the trees during the parse. In Python
+  and JavaScript, the trees that the transformer, the walk and nearley build
+  can share their common parts. In Rust, each tree owns all its nodes.
 - A run measures one machine, and milliseconds differ between machines.
   Compare rows within a table.
 
@@ -203,7 +222,7 @@ finished, and `run.sh` exits non-zero.
 | `json_medium.json`, `calc_medium.txt`, `escaped_medium.txt`, `python_medium.py` | The inputs for the Python build table. |
 | `ambig.txt` | 12 lines of sums and products of single digits, with 4 to 9 operators. `ambig.lark` gives the operators no precedence and no associativity, so a line with n operators has Catalan(n) parses, 13,818 in all. Every leg. |
 | `tree_sitter_lexer.i` | 44 KB, 1,219 lines. tree-sitter 0.24.7's `lib/src/lexer.c`, preprocessed. It is the input of `c`, which [The C workload](#the-c-workload) describes. Every leg. |
-| `grammars/` | `json.lark`, `calc.lark`, `escaped.lark`, `python.lark`, `ambig.lark`. `tools/c.py` derives the C grammar files under `inputs/c/` at run time. |
+| `grammars/` | `json.lark`, `calc.lark`, `escaped.lark`, `python.lark`, `ambig.lark`. `tools/c.py` derives the C grammar files under `inputs/c/` at run time, and `tools/atis.py` writes the ATIS grammar files under `inputs/atis/` (see [The ATIS workloads](#the-atis-workloads)). |
 
 Every library's calc grammar accepts the whole language of `calc.lark`:
 numbers in the forms of Lark's `common.NUMBER` (`1`, `1.`, `1.5` and `.5`,
@@ -238,7 +257,7 @@ Three changes make the grammar read typedef names as identifiers:
   names that declare nothing, and one struct declaration alone would have
   2^31 parses.
 
-The result has 81 rules and 282 alternatives.
+The result has 282 rules over 81 nonterminals.
 
 The input was preprocessed with
 `gcc -E -P -undef -nostdinc -D'__attribute__(x)='`, with an empty file for
@@ -247,6 +266,37 @@ stay identifiers. `tools/c.py` splits it into its 337 top-level
 declarations (8,553 tokens): a function definition ends at the `}` that
 closes its body, and anything else ends at a `;` outside braces. Each
 declaration is parsed on its own. 321 have one parse, and 16 have 2 to 8.
+
+### The ATIS workloads
+
+ATIS is a grammar of English questions about flights. It was extracted from
+a treebank of the DARPA ATIS3 training sentences (grammar courtesy of George
+Heidorn and Eric Ringger, Microsoft Research). Robert C. Moore used it to
+compare parsers in "Improved Left-Corner Chart Parsing for Large Context-Free
+Grammars" (IWPT 2000). The original files
+(https://users.sussex.ac.uk/~johnca/cfg-resources/) state no license. Peter
+Ljunglöf slightly adapted them for NLTK's `large_grammars` data package. The
+package's `atis.cfg` says that the license "is (probably) similar to"
+CC BY-NC-SA 3.0 (https://creativecommons.org/licenses/by-nc-sa/3.0/), "since
+it was published for parser comparison use".
+
+The harness treats that license as the terms of ATIS. It uses ATIS only to
+compare parsers, and the repository carries no copy of it. `tools/atis.py`
+fetches NLTK's package at run time and checks it against a fixed sha256.
+`run.sh` runs `tools/atis.py` before the legs, and the script writes the
+grammar in each library's form under `inputs/atis/`, which git ignores. It
+also writes `inputs/atis/NOTICE`, which holds NLTK's own notices and says
+what the script changed.
+
+The grammar has 4,592 rules over 192 nonterminals, and a lexicon of 925 words
+in 357 categories. Every word is in exactly one category, and no rule outside
+the lexicon names a word, so the categories are the grammar's terminals, and
+each word is a token of its category.
+
+The test sentences are a random sample of the ATIS3 development test set,
+each listed with its number of parses. 28 of the 98 have no parse, and the
+harness takes the first 10 that have one. They are 10 to 22 tokens long,
+counting the final period, and have 1 to 2,085 parses each, 4,725 in all.
 
 ## How each library reaches the result
 
@@ -268,14 +318,18 @@ each line's number.
 | Hyperlark Earley, Lark Earley, `ambig` | Earley with each library's default lexer and `ambiguity="explicit"`, which keeps every parse under `_ambig` nodes. Then a transformer that turns each `_ambig` node into the values of its parses. |
 | Hyperlark Earley, Lark Earley, `ambig_resolve` | Earley with each library's default lexer and the default `ambiguity="resolve"`, which keeps one parse. Then a transformer that returns that parse as nested `[operator, left, right]` lists. |
 | Hyperlark Earley, Lark Earley, `c` | Earley with the `basic` lexer and the default `ambiguity="resolve"`. A transformer returns the parse as nested `[rule, child, ...]` lists, with `[terminal, text]` at the leaves. |
+| Hyperlark Earley, Lark Earley, `atis` | Earley with the `basic` lexer, which finds each word's category, and `ambiguity="explicit"`, which keeps every parse under `_ambig` nodes. A transformer turns each node into the list of its parses: a rule's node has one for each way to choose a parse of each child, and an `_ambig` node has those of all its alternatives. |
+| Hyperlark Earley, Lark Earley, `atis_resolve` | As in `c`. |
 | sly 0.5 | LALR reduce actions. |
 | parsimonious 0.11.0 | A PEG tree, then a plain walk. |
 | parglare 0.22.0 | GLR. A parse returns a forest, in which a `Parent` node holds the alternatives at one point. In `ambig`, parglare's own `visitor` combines the values of each node's alternatives, as the `_ambig` transformer does for Hyperlark and Lark. The `visitor` computes each node of the forest only once, while the transformer computes a shared part of the tree again each time that it reaches it. In `ambig_resolve`, the grammar's actions run over the first tree. |
-| parglare, `c` | GLR, on a list of tokens that the harness's regular expression finds in the timed loop. Each terminal's recognizer takes the next token if it is that terminal. parglare's own lexer tries only the tokens that the parser expects at a point, so after `(length)` read as a cast it takes `&&` as two `&`, where C's lexer takes the longest token wherever it is. Actions build the lists over the forest's first tree. |
+| parglare, `c` | GLR, on a list of tokens that the harness's regular expression finds in the timed loop. Each terminal's recognizer takes the next token if it is that terminal. parglare's own lexer tries only the tokens that the parser expects at a point, so after `(length)` read as a cast it takes `&&` as two `&`, where C's lexer takes the longest token wherever it is. Actions build the lists over the forest's first tree. It has no ATIS rows, because its GLR tables for ATIS did not finish building in ten minutes. |
 | spark-parser 1.9.0, `ambig_resolve` | Earley, on the tokens of its own scanner. It chooses one parse itself: among the rules that complete at the same point, it takes the one with the shorter right-hand side, and then the one whose rule method's name sorts first. The rule methods build the `[operator, left, right]` lists. It returns one parse only, so it has no `ambig` row. |
 | spark-parser, `c` | Earley, on the tokens that the same regular expression finds in the timed loop. It chooses one parse by its own rule, as in `ambig_resolve`. |
+| spark-parser, `atis_resolve` | As in `c`, except that the harness finds the tokens by looking up each word's category. It returns one parse only, so it has no `atis` row. |
 | NLTK 3.10.4 | `EarleyChartParser`. The terminals of an NLTK grammar are whole tokens, so the harness splits each line with a regular expression and passes `INT` for each number. The parser yields every tree, and the walk reads the numbers back from the line. In `ambig`, the walk computes the value of each tree. In `ambig_resolve`, it takes the first tree. |
 | NLTK, `c` | `EarleyChartParser`, on the terminal names of the tokens that the same regular expression finds in the timed loop. The harness takes the first tree that the parser yields. |
+| NLTK, `atis` and `atis_resolve` | As in `c`, but on the category of each word, which the harness looks up in the timed loop. In `atis`, the harness takes every tree. |
 
 ### JavaScript
 | Library | Route to the result |
@@ -295,10 +349,13 @@ each line's number.
 | lezer (`@lezer/lr` 1.4.13), `ambig_resolve` | LR. It splits into parallel parses (GLR) only at the grammar's `~` markers, and it keeps only a few of them, so it returns one parse, which it chooses. A cursor walk turns the tree into `[operator, left, right]` arrays. The harness builds the parser from a grammar string when it starts, with `@lezer/generator` 1.8.1. It returns one parse only, so it has no `ambig` row. |
 | Hyperlark, `c` | Earley with the `basic` lexer and the default `ambiguity: "resolve"`. A walk returns the parse as nested arrays, in the form of Python's lists. |
 | nearley, `c` | On the tokens of a lexer that is built from the same terminals and takes the longest token. Postprocessors build each parse as arrays, and the harness takes the first, as in `ambig_resolve`. |
+| Hyperlark, `atis` | Earley with the `basic` lexer, which finds each word's category, and `ambiguity: "explicit"`, which keeps every parse under `_ambig` nodes. The walk turns each node into the array of its parses: a rule's node has one for each way to choose a parse of each child, and an `_ambig` node has those of all its alternatives. |
+| Hyperlark, `atis_resolve` | As in `c`. |
+| nearley, `atis` and `atis_resolve` | On the tokens of a lexer that looks up each word's category. Postprocessors build each parse as arrays. `atis` takes every parse in `results`. `atis_resolve` takes the first, but nearley always builds every parse. |
 | `JSON.parse` | Native. It is there for scale. |
 
-lezer has no C rows: it would need every conflict of the C grammar marked
-by hand.
+lezer has no C or ATIS rows: it would need every conflict of those grammars
+marked by hand.
 
 ### Rust
 | Library | Route to the result |
@@ -319,9 +376,14 @@ by hand.
 | bnf, `c` | bnf reads characters, so it reads each declaration as its tokens' terminal names, each with a blank after it (`c.bnf`). The harness's scanner (regex-automata) finds the tokens in the timed loop. The harness takes the first tree. |
 | rustemo, `c` | `build.rs` generates a GLR parser from `c_parse.rustemo`, which builds rustemo's generic tree. rustemo's own lexer tries only the tokens that the parser expects, so it would read `int64_t` as `int`. The harness gives it a custom lexer that takes the longest token at each point. It builds the forest's first tree. |
 | santiago, `c` | Built at run time from `c.json`, with santiago's lexer and grammar builders. Each terminal has a rule of its own, since a santiago production names either rules only or lexemes only. |
+| Hyperlark, `atis` | Earley with `LexerSpec::Basic`, which finds each word's category, and `Ambiguity::Explicit`, which keeps every parse under `_ambig` nodes. A fold turns each node into the list of its parses: a rule's node has one for each way to choose a parse of each child, and an `_ambig` node has those of all its alternatives. |
+| Hyperlark, `atis_resolve` | As in `c`. |
+| bnf, `atis` and `atis_resolve` | As in `c`, but with `atis.bnf` and on the category of each word, which the harness looks up in the timed loop. In `atis`, the harness takes every tree. |
+| santiago, `atis_resolve` | As in `c`, built from `atis.json`. santiago's lexer finds each word's category. It has no `atis` row, for the same reason that it has no `ambig` row: it returns only some of the parses of 8 of the 10 sentences, 1,126 of the 2,085 of the first. |
 
-tree-sitter has no C rows: it would need every conflict of the C grammar
-declared by hand.
+tree-sitter has no C or ATIS rows: it would need every conflict of those
+grammars declared by hand. rustemo has no ATIS rows: its GLR tables for ATIS
+did not finish building in twenty minutes.
 
 ### Rust, built from Hyperlark Source
 
@@ -337,7 +399,7 @@ leg's figures stand for them.
 | Hyperlark | As in Rust, built from source. |
 | `hyperlark-tree` | As in Rust, built from source. |
 | Hyperlark Earley | As in Rust, built from source. |
-| Hyperlark, `ambig`, `ambig_resolve` and `c` | As in Rust, built from source. |
+| Hyperlark, `ambig`, `ambig_resolve`, `c`, `atis` and `atis_resolve` | As in Rust, built from source. |
 | `hyperlark-core-fold`\* | hyperlark-core's `parse_fold` with an `RpnFold`. Its sink dispatches on token and rule ids, which it finds from their names once, and it keeps its own value stack. In a source build, the public `parse_sink` takes the same route, but it looks up each token's and rule's name and calls the `Sink` with that name. |
 
 \* This row uses API that the public `hyperlark` crate doesn't have.
@@ -511,15 +573,19 @@ because the ratios differ between CPUs too.
 ```
 run.sh
 inputs/     input files, grammars/, SHA256SUMS, NOTICE, expected.json,
-            c/ (written by tools/c.py, ignored by git)
+            c/ and atis/ (written by tools/c.py and tools/atis.py, ignored
+            by git)
 python/     bench.py (the harness), common.py, json_libs.py, calc_libs.py,
-            ambig_libs.py, c_libs.py, builds.py, pyproject.toml, uv.lock
+            ambig_libs.py, tree_libs.py (what c_libs.py and atis_libs.py
+            share), c_libs.py, atis_libs.py, builds.py, pyproject.toml, uv.lock
 js/         bench.mjs (the harness), common.mjs, json_libs.mjs, calc_libs.mjs,
-            ambig_libs.mjs, c_libs.mjs, package.json, package-lock.json
+            ambig_libs.mjs, tree_libs.mjs, c_libs.mjs, atis_libs.mjs,
+            package.json, package-lock.json
 rust/       Cargo.toml, Cargo.lock, src/main.rs (runs each library's binary),
             src/lib.rs (the code they share),
             src/bin/<library>/: each library's binary, and its grammars
-tools/      expected.py, c.py, machine.py, report.py, compare.py, publish.py
+tools/      expected.py, grammars.py (what c.py and atis.py share), c.py,
+            atis.py, machine.py, report.py, compare.py, publish.py
 results/    output of the last run (ignored by git)
 published/  the publications, one directory per release
 ```
@@ -534,3 +600,9 @@ chumsky's example, under its MIT license (`rust/NOTICE`).
 license, except for the parts that come from ICU's headers through
 tree-sitter's copy of them, which keep ICU's license (`inputs/NOTICE`
 holds both). Hyperlark itself is under its own license: https://hyperlark.io/licensing/
+
+The ATIS files that `tools/atis.py` writes under `inputs/atis/` are not part
+of this repository, and they are not under its license. `inputs/atis/NOTICE`
+holds NLTK's notices for them. The license that the notices point to, CC
+BY-NC-SA 3.0, does not allow commercial use. See
+[The ATIS workloads](#the-atis-workloads).

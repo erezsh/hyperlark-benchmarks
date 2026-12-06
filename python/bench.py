@@ -1,18 +1,20 @@
 #!/usr/bin/env python3
 """Python: Hyperlark against Lark, lark-cython, sly and parsimonious, and
 Hyperlark's Earley against Lark's, parglare, spark-parser and NLTK on an
-ambiguous grammar and on C read with no symbol table.
+ambiguous grammar, on C read with no symbol table, and on ATIS, an English
+grammar of 4,592 rules.
 
 Writes results/python.json. Each library is timed in a process of its own,
 which imports no other library (lark-cython's imports the Lark it plugs into):
 this one runs `bench.py --library <name>` for each in turn and merges their
 rows. Every library's output is checked before it is timed: against
-inputs/expected.json (in ambig_resolve, against the line it parsed; in c,
-against the grammar and the declaration it parsed), and in the build table
-Hyperlark's trees against Lark's and lark-cython's (in this process). A library that disagrees or raises is not
-timed, and the run exits non-zero.
+inputs/expected.json (in ambig_resolve, against the line it parsed; in c and
+the atis workloads, against the grammar and the text it parsed), and in the
+build table Hyperlark's trees against Lark's and lark-cython's (in this
+process). A library that disagrees or raises is not timed, and the run exits
+non-zero.
 
-    python3 tools/c.py  # once: the C workload's files
+    python3 tools/c.py && python3 tools/atis.py  # once: the C and ATIS files
     uv run --project python --frozen python python/bench.py
 """
 import importlib.metadata as md
@@ -29,6 +31,7 @@ import sysconfig
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 
 import ambig_libs  # noqa: E402
+import atis_libs  # noqa: E402
 import builds  # noqa: E402
 import c_libs  # noqa: E402
 import calc_libs  # noqa: E402
@@ -37,7 +40,7 @@ from common import (BUILD_RUNS, BUILD_WARMUP, PARSE_RUNS, PARSE_WARMUP, ROOT, SL
                     SLOW_WORKLOADS, rerun, row, timed)
 
 WORKLOADS = (json_libs.workload, calc_libs.workload, ambig_libs.every_parse_workload, ambig_libs.resolve_workload,
-             c_libs.workload)
+             c_libs.workload, atis_libs.every_parse_workload, atis_libs.resolve_workload)
 
 # The libraries, each timed in a process of its own, in the order they run.
 LIBRARIES = ("hyperlark", "lark", "lark-cython", "sly", "parsimonious", "parglare", "spark-parser", "nltk")

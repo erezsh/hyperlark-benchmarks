@@ -2,12 +2,13 @@
 //! grammar at run time and has no lexer, so the grammar spells out the
 //! digits and the blanks that ambig.lark leaves to its lexer. Its parser
 //! returns an iterator over every parse tree. `ambig` evaluates each tree;
-//! `ambig_resolve` takes the first one. On C, the grammar is c.bnf, whose
-//! terminals are the terminals' names with a blank after each, so a
-//! declaration is read as its tokens' terminals, which the harness's scanner
-//! finds in the timed loop; `c` takes the first tree.
-use bnf::{Grammar, ParseTree, ParseTreeNode, Term};
-use harness::{AmbigWorkload, CWorkload, Expr, Node};
+//! `ambig_resolve` takes the first one. On C and ATIS, the grammars are c.bnf
+//! and atis.bnf, whose terminals are the terminals' names with a blank after
+//! each, so a text is read as its tokens' terminals, which the harness finds
+//! in the timed loop. `c` and `atis_resolve` take the first tree, and `atis`
+//! builds them all.
+use bnf::{Grammar, GrammarParser, ParseTree, ParseTreeNode, Term};
+use harness::{AmbigWorkload, AtisWorkload, CWorkload, Expr, Node, TreeWorkload};
 
 /// The language of ambig.lark. The blanks go after each token (and at the
 /// start), so a blank run belongs to one `<ws>` only and adds no parses.
@@ -90,19 +91,29 @@ fn parse_of(t: &ParseTree) -> Expr {
     }
 }
 
-/// A C tree as `Node`s: a terminal's node takes the next token's text.
-fn c_tree<'t>(t: &ParseTree, texts: &mut impl Iterator<Item = &'t str>) -> Node {
+/// A tree as `Node`s: a terminal's node takes the next token's text.
+fn node<'t>(t: &ParseTree, texts: &mut impl Iterator<Item = &'t str>) -> Node {
     let kids = t.rhs_iter().map(|n| match n {
-        ParseTreeNode::Nonterminal(c) => c_tree(c, texts),
+        ParseTreeNode::Nonterminal(c) => node(c, texts),
         ParseTreeNode::Terminal(s) => Node::token(s.trim_end(), texts.next().expect("a token")),
     });
     Node::new(name(t), kids.collect())
 }
 
-/// A declaration's tokens' terminals, each with a blank after it, as c.bnf
-/// reads them.
-fn terminals(tokens: &[(&str, &str)]) -> String {
-    tokens.iter().map(|(kind, _)| format!("{kind} ")).collect()
+/// What `take` makes of the trees of the text whose tokens are `tokens`. The
+/// text is read as its tokens' terminals, each with a blank after it.
+fn trees<T>(parser: &GrammarParser, tokens: &[(&str, &str)], take: impl FnOnce(&mut dyn Iterator<Item = Node>) -> T) -> T {
+    let input: String = tokens.iter().map(|(kind, _)| format!("{kind} ")).collect();
+    let mut nodes = parser.parse_input(&input).map(|t| node(&t, &mut tokens.iter().map(|(_, text)| *text)));
+    take(&mut nodes)
+}
+
+fn first(nodes: &mut dyn Iterator<Item = Node>) -> Node {
+    nodes.next().expect("a parse")
+}
+
+fn grammar(w: &TreeWorkload) -> Grammar {
+    w.bnf.parse().expect("bnf reads the grammar")
 }
 
 fn main() {
@@ -114,14 +125,15 @@ fn main() {
         w.resolve_row(run, "bnf", |l| parse_of(&parser.parse_input(l).next().expect("a parse")));
 
         let w = CWorkload::load();
-        let grammar: Grammar = w.bnf.parse().expect("bnf reads c.bnf");
+        let grammar = self::grammar(&w.trees);
         let parser = grammar.build_parser().expect("bnf builds the C parser");
         let scanner = w.scanner();
-        w.resolve_row(run, "bnf", |t| {
-            let tokens = scanner.tokens(t);
-            let input = terminals(&tokens);
-            let tree = parser.parse_input(&input).next().expect("a parse");
-            c_tree(&tree, &mut tokens.iter().map(|(_, text)| *text))
-        });
+        w.resolve_row(run, "bnf", |t| trees(&parser, &scanner.tokens(t), first));
+
+        let w = AtisWorkload::load();
+        let grammar = self::grammar(&w.trees);
+        let parser = grammar.build_parser().expect("bnf builds the ATIS parser");
+        w.every_parse_row(run, "bnf", |s| trees(&parser, &w.tokens(s), |nodes| nodes.collect()));
+        w.resolve_row(run, "bnf", |s| trees(&parser, &w.tokens(s), first));
     });
 }

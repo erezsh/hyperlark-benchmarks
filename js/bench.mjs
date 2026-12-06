@@ -1,16 +1,16 @@
 // JavaScript: Hyperlark (WASM) against peggy, chevrotain and nearley,
 // against nearley and lezer on an ambiguous grammar, and against nearley on C
-// read with no symbol table.
+// read with no symbol table and on ATIS, an English grammar of 4,592 rules.
 //
 // Writes results/js.json. Each library is timed in a process of its own,
 // which loads no other library: this one runs `node bench.mjs --library
 // <name>` for each in turn and merges their rows. Every library's output is
 // checked before it is timed: JSON against JSON.parse, calc and the ambiguous
-// values against inputs/expected.json, and a chosen parse against the line it
-// parsed (in C, against the grammar too). A library that disagrees or throws
-// is not timed, and the run exits non-zero.
+// values against inputs/expected.json, and a parse tree against the text it
+// parsed (in C and ATIS, against the grammar too). A library that disagrees or
+// throws is not timed, and the run exits non-zero.
 //
-//   python3 tools/c.py  # once: the C workload's files
+//   python3 tools/c.py && python3 tools/atis.py  # once: the C and ATIS files
 //   node js/bench.mjs [out.json]
 //
 // HYPERLARK_JS=<dir> imports Hyperlark from that package directory instead of
@@ -24,12 +24,13 @@ import { EXPECTED, HERE, INPUTS, hlDir, hlPackage, LIBRARY, libraryOf, read, ROO
 import { jsonRows } from "./json_libs.mjs";
 import { calcRows } from "./calc_libs.mjs";
 import { ambigRows, isParseOf } from "./ambig_libs.mjs";
-import { cDeclarations, cRows, isCParse } from "./c_libs.mjs";
+import { cRows, cWorkloads } from "./c_libs.mjs";
+import { atisRows, atisWorkloads } from "./atis_libs.mjs";
 
 const WARMUP = 5;
 const RUNS = 25;
 // Workloads that take seconds a run for some libraries, and their counts.
-const SLOW_WORKLOADS = ["c"];
+const SLOW_WORKLOADS = ["c", "atis", "atis_resolve"];
 const SLOW_WARMUP = 1;
 const SLOW_RUNS = 5;
 
@@ -80,8 +81,8 @@ const WORKLOADS = {
   ambig: { targets: ambigLines, expected: EXPECTED["ambig.txt"].values, same: isDeepStrictEqual },
   // Each line is its own reference: the result must be a parse of it.
   ambig_resolve: { targets: ambigLines, expected: ambigLines, same: isParseOf },
-  // Each declaration is its own reference: the result must be a parse of it.
-  c: { targets: cDeclarations, expected: cDeclarations, same: isCParse },
+  ...cWorkloads,
+  ...atisWorkloads,
 };
 
 const rows = [];
@@ -126,6 +127,7 @@ function runLibrary() {
   calcRows(bench);
   ambigRows(bench);
   cRows(bench);
+  atisRows(bench);
   // One read of the values the timed loops kept, so no store to KEPT is dead.
   console.error(`kept a ${typeof KEPT}`);
   console.log(JSON.stringify({ rows, failed }));

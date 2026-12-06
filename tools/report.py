@@ -17,6 +17,8 @@ WORKLOADS = {
     "ambig": "ambiguous sums and products, 12 lines with 4 to 9 operators, every parse's value",
     "ambig_resolve": "the same ambiguous lines, one parse each, chosen by the parser",
     "c": "C with no symbol table, 337 top-level declarations of tree-sitter's lexer.c, one parse each, chosen by the parser",
+    "atis": "ATIS, an English grammar of 4,592 rules, 10 sentences, every parse as a tree of its own",
+    "atis_resolve": "the same ATIS sentences, one parse each, chosen by the parser",
 }
 
 

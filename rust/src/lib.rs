@@ -8,7 +8,7 @@ use std::time::Instant;
 pub const WARMUP: usize = 10;
 pub const RUNS: usize = 50;
 /// Workloads that take seconds a run for some libraries, and their counts.
-pub const SLOW_WORKLOADS: [&str; 1] = ["c"];
+pub const SLOW_WORKLOADS: [&str; 3] = ["c", "atis", "atis_resolve"];
 pub const SLOW_WARMUP: usize = 1;
 pub const SLOW_RUNS: usize = 5;
 
@@ -477,11 +477,11 @@ impl AmbigWorkload {
     }
 }
 
-// ------------------------------------------------------------------ C
+// ------------------------------------------------------------------ parse trees
 
 /// A parse tree: a symbol and its children. A token is a node with no
 /// children, under the node of its terminal.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub struct Node {
     pub symbol: String,
     pub kids: Vec<Node>,
@@ -497,6 +497,191 @@ impl Node {
         Node::new(terminal, vec![Node::new(text, Vec::new())])
     }
 }
+
+/// What the workloads whose results are parse trees share. Their files are
+/// in inputs/<name>/, written by tools/<name>.py: the grammar in the form
+/// each library reads, and <name>.json, with the rules, the texts and each
+/// text's tokens.
+pub struct TreeWorkload {
+    /// For Hyperlark: <name>.lark.
+    pub grammar: String,
+    /// For bnf: each terminal's name with a blank after it.
+    pub bnf: String,
+    /// Each text, and its tokens as (terminal, text).
+    texts: Vec<(String, Vec<(String, String)>)>,
+    start: String,
+    /// The rules, each as (name, symbols), sorted by name.
+    rule_list: Vec<(String, Vec<String>)>,
+    rules: std::collections::HashSet<(String, Vec<String>)>,
+}
+
+fn string(v: &serde_json::Value) -> String {
+    v.as_str().unwrap().to_owned()
+}
+
+impl TreeWorkload {
+    /// The workload, and the rest of what its JSON file holds.
+    fn load(name: &str) -> (TreeWorkload, serde_json::Value) {
+        let file = |ext: &str| read(&root().join(format!("inputs/{name}/{name}.{ext}")));
+        let d: serde_json::Value = serde_json::from_str(&file("json")).unwrap();
+        let rule_list: Vec<(String, Vec<String>)> = d["rules"]
+            .as_object()
+            .unwrap()
+            .iter()
+            .flat_map(|(lhs, alts)| {
+                alts.as_array().unwrap().iter().map(move |a| (lhs.clone(), a.as_array().unwrap().iter().map(string).collect()))
+            })
+            .collect();
+        let texts = d["texts"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|x| (string(&x[0]), x[1].as_array().unwrap().iter().map(|t| (string(&t[0]), string(&t[1]))).collect()))
+            .collect();
+        let trees = TreeWorkload {
+            grammar: file("lark"),
+            bnf: file("bnf"),
+            texts,
+            start: string(&d["start"]),
+            rules: rule_list.iter().cloned().collect(),
+            rule_list,
+        };
+        (trees, d)
+    }
+
+    pub fn texts(&self) -> Vec<&str> {
+        self.texts.iter().map(|(text, _)| text.as_str()).collect()
+    }
+
+    pub fn start(&self) -> &str {
+        &self.start
+    }
+
+    /// Whether `symbol` is a rule's name, not a terminal's.
+    fn is_rule(&self, symbol: &str) -> bool {
+        self.rule_list.binary_search_by(|(lhs, _)| lhs.as_str().cmp(symbol)).is_ok()
+    }
+
+    /// The rules, each as (name, symbols), sorted by name.
+    pub fn rules(&self) -> &[(String, Vec<String>)] {
+        &self.rule_list
+    }
+
+    /// The names of the terminals that the rules use, sorted.
+    pub fn terminals(&self) -> std::collections::BTreeSet<&str> {
+        self.rule_list.iter().flat_map(|(_, symbols)| symbols).map(String::as_str).filter(|s| !self.is_rule(s)).collect()
+    }
+
+    fn bytes(&self) -> usize {
+        self.texts.iter().map(|(text, _)| text.len()).sum()
+    }
+
+    /// Whether `tree` is a parse of the text whose tokens are `tokens`: its
+    /// root is the start symbol, each node and its children's symbols are a
+    /// rule, and its tokens, read left to right, are the text's.
+    fn is_parse(&self, tree: &Node, tokens: &[(String, String)]) -> bool {
+        fn ok<'t>(w: &TreeWorkload, n: &'t Node, seen: &mut Vec<(&'t str, &'t str)>) -> bool {
+            match n.kids.as_slice() {
+                [] => false,
+                [token] if token.kids.is_empty() => {
+                    seen.push((&n.symbol, &token.symbol));
+                    !w.is_rule(&n.symbol)
+                }
+                kids => {
+                    let rule = (n.symbol.clone(), kids.iter().map(|k| k.symbol.clone()).collect());
+                    w.rules.contains(&rule) && kids.iter().all(|k| ok(w, k, seen))
+                }
+            }
+        }
+        let mut seen = Vec::new();
+        tree.symbol == self.start
+            && ok(self, tree, &mut seen)
+            && seen.into_iter().eq(tokens.iter().map(|(k, t)| (k.as_str(), t.as_str())))
+    }
+
+    /// Whether each text's result passes `ok`, which gets the text's number
+    /// and its tokens too.
+    fn check<T>(&self, got: &[T], ok: impl Fn(&T, usize, &[(String, String)]) -> bool) -> Result<(), String> {
+        let bad = got.iter().zip(&self.texts).enumerate().filter(|(i, (t, (_, tokens)))| !ok(t, *i, tokens)).count()
+            + got.len().abs_diff(self.texts.len());
+        if bad == 0 { Ok(()) } else { Err(format!("{bad} of {} results are wrong", self.texts.len())) }
+    }
+
+    /// One parse of each text.
+    fn check_chosen(&self, got: &[Node]) -> Result<(), String> {
+        self.check(got, |tree, _, tokens| self.is_parse(tree, tokens))
+    }
+
+    /// A row: `parse` returns the result for a text, and `check` reads the
+    /// results. A text lives as long as the workload, for a parser that
+    /// borrows its input for as long as it lives (rustemo's).
+    fn row<'a, T>(&'a self, run: &mut Run, name: &str, lib: &str, check: impl Fn(&[T]) -> Result<(), String>, mut parse: impl FnMut(&'a str) -> T) {
+        let texts = self.texts();
+        let ok = check(&texts.iter().map(|&t| parse(t)).collect::<Vec<_>>());
+        run.row(name, lib, self.bytes(), texts.len(), ok, || {
+            for t in &texts {
+                std::hint::black_box(parse(t));
+            }
+        });
+    }
+}
+
+// ------------------------------------------------------------------ ATIS
+
+/// The ATIS workloads, on the grammar and sentences that tools/atis.py writes
+/// to inputs/atis/. `atis` returns every parse of each sentence, each a tree
+/// of its own: as many as the number published with the sentence, all
+/// different, and all parses of the sentence under the grammar.
+/// `atis_resolve` returns the one parse that the library chooses. The
+/// grammar's terminals are the word categories.
+pub struct AtisWorkload {
+    pub trees: TreeWorkload,
+    /// The number of parses of each sentence.
+    parses: Vec<usize>,
+    /// Each word's category.
+    pub category: std::collections::BTreeMap<String, String>,
+}
+
+impl AtisWorkload {
+    pub fn load() -> AtisWorkload {
+        let (trees, d) = TreeWorkload::load("atis");
+        let category = d["lexicon"]
+            .as_object()
+            .unwrap()
+            .iter()
+            .flat_map(|(c, words)| words.as_array().unwrap().iter().map(move |w| (string(w), c.clone())))
+            .collect();
+        let parses = d["parses"].as_array().unwrap().iter().map(|n| n.as_u64().unwrap() as usize).collect();
+        AtisWorkload { trees, parses, category }
+    }
+
+    /// (category, word) for each word of a sentence, for the libraries that
+    /// read tokens.
+    pub fn tokens<'t>(&'t self, sentence: &'t str) -> Vec<(&'t str, &'t str)> {
+        sentence.split_whitespace().map(|w| (self.category[w].as_str(), w)).collect()
+    }
+
+    fn check_every(&self, got: &[Vec<Node>]) -> Result<(), String> {
+        self.trees.check(got, |trees, i, tokens| {
+            trees.len() == self.parses[i]
+                && trees.iter().collect::<std::collections::HashSet<_>>().len() == trees.len()
+                && trees.iter().all(|t| self.trees.is_parse(t, tokens))
+        })
+    }
+
+    /// The `atis` row: `parse` returns every parse of a sentence.
+    pub fn every_parse_row<'a>(&'a self, run: &mut Run, lib: &str, parse: impl FnMut(&'a str) -> Vec<Node>) {
+        self.trees.row(run, "atis", lib, |got| self.check_every(got), parse);
+    }
+
+    /// The `atis_resolve` row: `parse` returns the parse of a sentence that
+    /// the library chooses.
+    pub fn resolve_row<'a>(&'a self, run: &mut Run, lib: &str, parse: impl FnMut(&'a str) -> Node) {
+        self.trees.row(run, "atis_resolve", lib, |got| self.trees.check_chosen(got), parse);
+    }
+}
+
+// ------------------------------------------------------------------ C
 
 /// The tokens of a declaration, for the libraries that read tokens: c.json's
 /// patterns and strings, longest strings first, as one regex of many
@@ -540,19 +725,9 @@ impl Scanner {
 /// The C workload, on the grammar and declarations that tools/c.py writes
 /// to inputs/c/: C read with no symbol table, so a typedef name is an
 /// identifier. `c` returns the one parse of each top-level declaration that
-/// the library chooses, which must be a parse of the declaration under the
-/// grammar.
+/// the library chooses.
 pub struct CWorkload {
-    /// For Hyperlark: c.lark.
-    pub grammar: String,
-    /// For bnf: each terminal's name with a blank after it.
-    pub bnf: String,
-    /// Each declaration, and its tokens as (terminal, text).
-    declarations: Vec<(String, Vec<(String, String)>)>,
-    start: String,
-    /// The rules, each as (name, symbols), sorted by name.
-    rule_list: Vec<(String, Vec<String>)>,
-    rules: std::collections::HashSet<(String, Vec<String>)>,
+    pub trees: TreeWorkload,
     /// c.json's terminals: name -> ("string" or "pattern", text).
     pub terminals: Vec<(String, String, String)>,
     blank: String,
@@ -560,55 +735,9 @@ pub struct CWorkload {
 
 impl CWorkload {
     pub fn load() -> CWorkload {
-        let dir = root().join("inputs/c");
-        let d: serde_json::Value = serde_json::from_str(&read(&dir.join("c.json"))).unwrap();
-        let str_of = |v: &serde_json::Value| v.as_str().unwrap().to_owned();
-        let rule_list: Vec<(String, Vec<String>)> = d["rules"]
-            .as_object()
-            .unwrap()
-            .iter()
-            .flat_map(|(lhs, alts)| {
-                alts.as_array().unwrap().iter().map(move |a| (lhs.clone(), a.as_array().unwrap().iter().map(str_of).collect()))
-            })
-            .collect();
-        let declarations = d["declarations"]
-            .as_array()
-            .unwrap()
-            .iter()
-            .map(|x| {
-                let tokens = x[1].as_array().unwrap().iter().map(|t| (str_of(&t[0]), str_of(&t[1]))).collect();
-                (str_of(&x[0]), tokens)
-            })
-            .collect();
-        let terminals = d["terminals"].as_object().unwrap().iter().map(|(n, v)| (n.clone(), str_of(&v[0]), str_of(&v[1]))).collect();
-        CWorkload {
-            grammar: read(&dir.join("c.lark")),
-            bnf: read(&dir.join("c.bnf")),
-            declarations,
-            start: str_of(&d["start"]),
-            rules: rule_list.iter().cloned().collect(),
-            rule_list,
-            terminals,
-            blank: str_of(&d["blank"]),
-        }
-    }
-
-    pub fn declarations(&self) -> Vec<&str> {
-        self.declarations.iter().map(|(text, _)| text.as_str()).collect()
-    }
-
-    pub fn start(&self) -> &str {
-        &self.start
-    }
-
-    /// Whether `symbol` is a rule's name, not a terminal's.
-    pub fn is_rule(&self, symbol: &str) -> bool {
-        self.rules.iter().any(|(lhs, _)| lhs == symbol)
-    }
-
-    /// The rules, each as (name, symbols), sorted by name.
-    pub fn rules(&self) -> &[(String, Vec<String>)] {
-        &self.rule_list
+        let (trees, d) = TreeWorkload::load("c");
+        let terminals = d["terminals"].as_object().unwrap().iter().map(|(n, v)| (n.clone(), string(&v[0]), string(&v[1]))).collect();
+        CWorkload { trees, terminals, blank: string(&d["blank"]) }
     }
 
     pub fn scanner(&self) -> Scanner {
@@ -636,85 +765,75 @@ impl CWorkload {
         Scanner { patterns: regex_automata::meta::Regex::new_many(&patterns).unwrap(), names, words }
     }
 
-    fn bytes(&self) -> usize {
-        self.declarations.iter().map(|(text, _)| text.len()).sum()
-    }
-
-    /// Whether `tree` is a parse of the declaration whose tokens are
-    /// `tokens`: its root is the start symbol, each node and its children's
-    /// symbols are a rule, and its tokens, read left to right, are the
-    /// declaration's.
-    fn is_parse(&self, tree: &Node, tokens: &[(String, String)]) -> bool {
-        fn ok<'t>(w: &CWorkload, n: &'t Node, seen: &mut Vec<(&'t str, &'t str)>) -> bool {
-            match n.kids.as_slice() {
-                [] => false,
-                [token] if token.kids.is_empty() => {
-                    seen.push((&n.symbol, &token.symbol));
-                    !w.is_rule(&n.symbol)
-                }
-                kids => {
-                    let rule = (n.symbol.clone(), kids.iter().map(|k| k.symbol.clone()).collect());
-                    w.rules.contains(&rule) && kids.iter().all(|k| ok(w, k, seen))
-                }
-            }
-        }
-        let mut seen = Vec::new();
-        tree.symbol == self.start
-            && ok(self, tree, &mut seen)
-            && seen.into_iter().eq(tokens.iter().map(|(k, t)| (k.as_str(), t.as_str())))
-    }
-
-    pub fn check_trees(&self, got: &[Node]) -> Result<(), String> {
-        let bad = got.iter().zip(&self.declarations).filter(|(t, (_, tokens))| !self.is_parse(t, tokens)).count()
-            + got.len().abs_diff(self.declarations.len());
-        if bad == 0 { Ok(()) } else { Err(format!("{bad} of {} results are not a parse of their declaration", self.declarations.len())) }
-    }
-
     /// The `c` row: `parse` returns the parse of a declaration that the
-    /// library chooses. A declaration lives as long as the workload, for a
-    /// parser that borrows its input for as long as it lives (rustemo's).
-    pub fn resolve_row<'a>(&'a self, run: &mut Run, lib: &str, mut parse: impl FnMut(&'a str) -> Node) {
-        let texts = self.declarations();
-        let ok = self.check_trees(&texts.iter().map(|&t| parse(t)).collect::<Vec<_>>());
-        run.row("c", lib, self.bytes(), texts.len(), ok, || {
-            for t in &texts {
-                std::hint::black_box(parse(t));
-            }
-        });
+    /// library chooses.
+    pub fn resolve_row<'a>(&'a self, run: &mut Run, lib: &str, parse: impl FnMut(&'a str) -> Node) {
+        self.trees.row(run, "c", lib, |got| self.trees.check_chosen(got), parse);
     }
 }
 
 #[cfg(test)]
 mod tests {
-    use super::{check_resolve, edge_case_value, json_str, AmbigWorkload, CWorkload, Expr, Json, Node, EDGE_CASE_INPUT, SURROGATE_CASES};
+    use super::{check_resolve, edge_case_value, json_str, AmbigWorkload, AtisWorkload, Expr, Json, Node, TreeWorkload, EDGE_CASE_INPUT, SURROGATE_CASES};
 
-    #[test]
-    fn the_c_checks_refuse_a_wrong_result() {
-        // s -> e SEMI, e -> IDENTIFIER | e STAR e, on "a * b;".
-        let tokens = |ts: &[(&str, &str)]| ts.iter().map(|&(k, t)| (k.to_owned(), t.to_owned())).collect::<Vec<_>>();
-        let w = CWorkload {
+    /// s -> e SEMI, e -> IDENTIFIER | CONSTANT | e STAR e, on one text.
+    fn small_workload(text: &str, tokens: &[(&str, &str)]) -> TreeWorkload {
+        let rule_list: Vec<(String, Vec<String>)> = [("e", vec!["CONSTANT"]), ("e", vec!["IDENTIFIER"]), ("e", vec!["e", "STAR", "e"]), ("s", vec!["e", "SEMI"])]
+            .map(|(l, r)| (l.to_owned(), r.into_iter().map(str::to_owned).collect()))
+            .into();
+        TreeWorkload {
             grammar: String::new(),
             bnf: String::new(),
-            declarations: vec![("a * b;".into(), tokens(&[("IDENTIFIER", "a"), ("STAR", "*"), ("IDENTIFIER", "b"), ("SEMI", ";")]))],
+            texts: vec![(text.into(), tokens.iter().map(|&(k, t)| (k.to_owned(), t.to_owned())).collect())],
             start: "s".into(),
-            rule_list: Vec::new(),
-            rules: [("s", vec!["e", "SEMI"]), ("e", vec!["IDENTIFIER"]), ("e", vec!["e", "STAR", "e"])]
-                .map(|(l, r)| (l.to_owned(), r.into_iter().map(str::to_owned).collect()))
-                .into(),
-            terminals: Vec::new(),
-            blank: String::new(),
-        };
-        let id = |x: &str| Node::new("e", vec![Node::token("IDENTIFIER", x)]);
-        let tree = |a: &str, b: &str| {
-            Node::new("s", vec![Node::new("e", vec![id(a), Node::token("STAR", "*"), id(b)]), Node::token("SEMI", ";")])
-        };
-        assert!(w.check_trees(&[tree("a", "b")]).is_ok());
-        assert!(w.check_trees(&[tree("b", "a")]).is_err(), "another declaration's tokens");
-        assert!(w.check_trees(&[Node::new("s", vec![id("a"), Node::token("STAR", "*"), id("b"), Node::token("SEMI", ";")])]).is_err(), "a node that is no rule");
-        let leaf_rule = Node::new("s", vec![Node::new("e", vec![Node::token("e", "a"), Node::token("STAR", "*"), id("b")]), Node::token("SEMI", ";")]);
-        assert!(w.check_trees(&[leaf_rule]).is_err(), "a rule's name as a terminal");
-        assert!(w.check_trees(&[Node::new("e", vec![id("a"), Node::token("STAR", "*"), id("b")])]).is_err(), "a root that is not the start symbol");
-        assert!(w.check_trees(&[]).is_err(), "no result");
+            rules: rule_list.iter().cloned().collect(),
+            rule_list,
+        }
+    }
+
+    fn id(x: &str) -> Node {
+        Node::new("e", vec![Node::token("IDENTIFIER", x)])
+    }
+
+    fn times(left: Node, right: Node) -> Node {
+        Node::new("e", vec![left, Node::token("STAR", "*"), right])
+    }
+
+    fn statement(e: Node) -> Node {
+        Node::new("s", vec![e, Node::token("SEMI", ";")])
+    }
+
+    #[test]
+    fn the_tree_checks_refuse_a_wrong_result() {
+        let w = small_workload("a * b;", &[("IDENTIFIER", "a"), ("STAR", "*"), ("IDENTIFIER", "b"), ("SEMI", ";")]);
+        assert!(w.check_chosen(&[statement(times(id("a"), id("b")))]).is_ok());
+        assert!(w.check_chosen(&[statement(times(id("b"), id("a")))]).is_err(), "another text's tokens");
+        let flat = Node::new("s", vec![id("a"), Node::token("STAR", "*"), id("b"), Node::token("SEMI", ";")]);
+        assert!(w.check_chosen(&[flat]).is_err(), "a node that is no rule");
+        assert!(w.check_chosen(&[statement(times(Node::token("e", "a"), id("b")))]).is_err(), "a rule's name as a terminal");
+        let constant = Node::new("e", vec![Node::token("CONSTANT", "a")]);
+        assert!(w.check_chosen(&[statement(times(constant, id("b")))]).is_err(), "a token as another terminal");
+        assert!(w.check_chosen(&[]).is_err(), "no result");
+        let w = TreeWorkload { start: "e".into(), ..w };
+        assert!(w.check_chosen(&[statement(times(id("a"), id("b")))]).is_err(), "a root that is not the start symbol");
+    }
+
+    #[test]
+    fn the_every_parse_check_refuses_a_wrong_result() {
+        let star = ("STAR", "*");
+        let trees = small_workload("a * b * c;", &[("IDENTIFIER", "a"), star, ("IDENTIFIER", "b"), star, ("IDENTIFIER", "c"), ("SEMI", ";")]);
+        let mut w = AtisWorkload { trees, parses: vec![2], category: Default::default() };
+        let left = statement(times(times(id("a"), id("b")), id("c")));
+        let right = statement(times(id("a"), times(id("b"), id("c"))));
+        assert!(w.check_every(&[vec![left.clone(), right.clone()]]).is_ok());
+        assert!(w.check_every(&[vec![right.clone(), left.clone()]]).is_ok(), "any order");
+        assert!(w.check_every(&[vec![left.clone()]]).is_err(), "a missing parse");
+        assert!(w.check_every(&[vec![left.clone(), left.clone()]]).is_err(), "one parse twice");
+        let wrong = statement(times(id("a"), times(id("c"), id("b"))));
+        assert!(w.check_every(&[vec![left.clone(), wrong]]).is_err(), "one of another text's parses");
+        assert!(w.check_every(&[]).is_err(), "no result");
+        w.parses = vec![1];
+        assert!(w.check_every(&[vec![left, right]]).is_err(), "a parse too many");
     }
 
     #[test]
