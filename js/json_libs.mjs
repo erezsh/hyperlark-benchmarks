@@ -3,7 +3,8 @@
 import { GRAMMARS, hl, load, read, setMember, treeWalk } from "./common.mjs";
 import path from "node:path";
 
-// LALR: an embedded transformer computes the value during the parse.
+// LALR: an embedded transformer computes the value. Its callbacks run right
+// after the WASM parse, in the same call.
 const jsonValueT = {
   number: (c) => +c[0].value,
   string: (c) => JSON.parse(c[0].value),
