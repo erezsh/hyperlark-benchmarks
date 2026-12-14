@@ -2,11 +2,7 @@
 calc_large.txt, one parse per line."""
 import warnings
 
-import hyperlark
-import lark
-import lark_cython
-
-from common import EXPECTED, INPUTS, earley, fdiv, lalr, read, sly_runner
+from common import EXPECTED, INPUTS, cython_plugins, earley, fdiv, lalr, read, same, sly_runner
 
 
 def calc_transformer(Transformer):
@@ -162,14 +158,15 @@ ws      = ~"[ \t]*"
 
 
 def workload():
-    """(name, targets, expected results, [(library, build)]): build returns the parse function."""
+    """(name, targets, expected results, how a result is compared with its
+    expected one, [(library, build)]): build returns the parse function."""
     lines = [ln for ln in read(INPUTS / "calc_large.txt").splitlines() if ln.strip()]
-    return ("calc", lines, EXPECTED["calc_large.txt"]["answers"], [
-        ("hyperlark", lambda: lalr(hyperlark, "calc.lark", calc_transformer)),
-        ("hyperlark-earley", lambda: earley(hyperlark, "calc.lark", calc_transformer)),
-        ("lark", lambda: lalr(lark, "calc.lark", calc_transformer)),
-        ("lark-cython", lambda: lalr(lark, "calc.lark", calc_transformer_cython, _plugins=lark_cython.plugins)),
-        ("lark-earley", lambda: earley(lark, "calc.lark", calc_transformer)),
+    return ("calc", lines, EXPECTED["calc_large.txt"]["answers"], same, [
+        ("hyperlark", lambda: lalr("hyperlark", "calc.lark", calc_transformer)),
+        ("hyperlark-earley", lambda: earley("hyperlark", "calc.lark", calc_transformer)),
+        ("lark", lambda: lalr("lark", "calc.lark", calc_transformer)),
+        ("lark-cython", lambda: lalr("lark", "calc.lark", calc_transformer_cython, **cython_plugins())),
+        ("lark-earley", lambda: earley("lark", "calc.lark", calc_transformer)),
         ("sly", sly_calc),
         ("parsimonious", parsimonious_calc),
     ])

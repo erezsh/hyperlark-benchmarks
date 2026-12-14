@@ -1,5 +1,5 @@
-lalrpop_util::lalrpop_mod!(#[allow(clippy::all, dead_code, unused_variables)] pub builtin, "/calc_libs/calc.rs");
-lalrpop_util::lalrpop_mod!(#[allow(clippy::all, dead_code, unused_variables)] pub with_logos, "/calc_libs/calc_logos.rs");
+lalrpop_util::lalrpop_mod!(#[allow(clippy::all, dead_code, unused_variables)] pub builtin, "/bin/lalrpop/calc.rs");
+lalrpop_util::lalrpop_mod!(#[allow(clippy::all, dead_code, unused_variables)] pub with_logos, "/bin/lalrpop/calc_logos.rs");
 
 use logos::Logos;
 

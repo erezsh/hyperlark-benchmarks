@@ -50,6 +50,7 @@ if [ "${1-}" = --leg ]; then
         fi
         manifest_dir=$here/rust
         args=(--locked)
+        bins=(--bins)
         if [ "$leg" = rust-source ] || [ -n "${HYPERLARK_CRATES-}" ]; then
             # A patched build rewrites Cargo.lock, so it builds from
             # rust/patched/<leg>/rust/, with its own copy of the lock: the
@@ -84,6 +85,8 @@ if [ "${1-}" = --leg ]; then
         fi
         if [ "$leg" = rust-source ]; then
             args=(--features source)
+            # It times only Hyperlark, so it builds no other library's binary.
+            bins=(--bin hyperlark)
             # A source build needs only these two; the prebuilt crates exist
             # only in the packages.
             for crate in hyperlark hyperlark-types; do
@@ -103,7 +106,10 @@ if [ "${1-}" = --leg ]; then
             done
             export HYPERLARK_FROM=$crates
         fi
-        cd "$manifest_dir" && cargo run --quiet --release "${args[@]}" -- "$results/$leg.json"
+        # Each library is timed in a binary of its own, which the harness
+        # (the default binary) runs in turn, so all of them are built first.
+        cd "$manifest_dir" && cargo build --quiet --release "${bins[@]}" "${args[@]}" &&
+            cargo run --quiet --release "${args[@]}" -- "$results/$leg.json"
         ;;
     esac
     exit
@@ -132,6 +138,10 @@ done
 
 (cd "$here/inputs" && sha256sum -c --quiet SHA256SUMS)
 python3 "$here/tools/expected.py" --check
+# The C grammar isn't carried here (it has no license): fetched, checked
+# against a fixed digest, and written in each library's form under inputs/c/,
+# with the declarations of inputs/tree_sitter_lexer.i.
+python3 "$here/tools/c.py"
 # The harness's commit, and whether its tree has changes: recorded once for
 # every leg, and compared again after the legs. Outside a git checkout of
 # this repository nothing is recorded.

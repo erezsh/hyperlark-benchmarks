@@ -1,4 +1,4 @@
-// Hand-written nom calc evaluator — the calc peer of `json_libs/nom.rs`. Same precedence
+// Hand-written nom calc evaluator — the calc peer of `json.rs`. Same precedence
 // as calc.lark (+/- below */), left-associative, unary minus, parens, variables
 // = 1.0, and `NAME "=" sum` returns the sum. Folds inline to the f64 that
 // inputs/expected.json has for each line.

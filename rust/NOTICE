@@ -1,4 +1,4 @@
-src/json_libs/chumsky.rs is adapted from chumsky 0.9.3's
+src/bin/chumsky/json.rs is adapted from chumsky 0.9.3's
 examples/json.rs (https://github.com/zesterer/chumsky), under this license:
 
 The MIT License (MIT)

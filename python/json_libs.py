@@ -3,11 +3,7 @@ the sum of its numbers, each truncated to an integer."""
 import math
 import warnings
 
-import hyperlark
-import lark
-import lark_cython
-
-from common import EXPECTED, INPUTS, earley, lalr, read, sly_runner
+from common import EXPECTED, INPUTS, cython_plugins, earley, lalr, read, same, sly_runner
 
 
 def json_digest_transformer(Transformer):
@@ -150,13 +146,14 @@ ws       = ~"[ \t\n\r]*"
 
 
 def workload():
-    """(name, targets, expected results, [(library, build)]): build returns the parse function."""
-    return ("json", [read(INPUTS / "json_large.json")], [EXPECTED["json_large.json"]["digest"]], [
-        ("hyperlark", lambda: lalr(hyperlark, "json.lark", json_digest_transformer)),
-        ("hyperlark-earley", lambda: earley(hyperlark, "json.lark", json_digest_transformer)),
-        ("lark", lambda: lalr(lark, "json.lark", json_digest_transformer)),
-        ("lark-cython", lambda: lalr(lark, "json.lark", json_digest_transformer_cython, _plugins=lark_cython.plugins)),
-        ("lark-earley", lambda: earley(lark, "json.lark", json_digest_transformer)),
+    """(name, targets, expected results, how a result is compared with its
+    expected one, [(library, build)]): build returns the parse function."""
+    return ("json", [read(INPUTS / "json_large.json")], [EXPECTED["json_large.json"]["digest"]], same, [
+        ("hyperlark", lambda: lalr("hyperlark", "json.lark", json_digest_transformer)),
+        ("hyperlark-earley", lambda: earley("hyperlark", "json.lark", json_digest_transformer)),
+        ("lark", lambda: lalr("lark", "json.lark", json_digest_transformer)),
+        ("lark-cython", lambda: lalr("lark", "json.lark", json_digest_transformer_cython, **cython_plugins())),
+        ("lark-earley", lambda: earley("lark", "json.lark", json_digest_transformer)),
         ("sly", sly_json),
         ("parsimonious", parsimonious_json),
     ])

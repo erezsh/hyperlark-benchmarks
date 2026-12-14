@@ -7,3 +7,5 @@ ab/
 __pycache__/
 results/
 .old
+inputs/c/
+rust/src/bin/rustemo/c_parse.rustemo

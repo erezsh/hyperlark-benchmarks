@@ -51,7 +51,7 @@ impl Sink for CalcValue {
     }
 }
 
-/// hyperlark-core's route, as for JSON (`json_libs::hyperlark::core`).
+/// hyperlark-core's route, as for JSON (`json::core`).
 #[cfg(feature = "source")]
 pub mod core {
     use hyperlark_core as hl;

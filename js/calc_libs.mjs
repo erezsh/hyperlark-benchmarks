@@ -1,6 +1,6 @@
 // The calc workload: each library's route to the value of every line of
 // calc_large.txt, one parse per line.
-import { GRAMMARS, hl, read, treeWalk } from "./common.mjs";
+import { GRAMMARS, hl, load, read, treeWalk } from "./common.mjs";
 import path from "node:path";
 
 const calcT = {
@@ -31,9 +31,31 @@ const walkCalc = (n) => {
 };
 
 const calcGrammar = read(path.join(GRAMMARS, "calc.lark"));
-const peggy = (await import("peggy")).default;
-const { createToken, Lexer, EmbeddedActionsParser } = await import("chevrotain");
-const nearleyMod = await import("nearley");
+const peggy = (await load("peggy", () => import("peggy")))?.default;
+const { createToken, Lexer, EmbeddedActionsParser } = (await load("chevrotain", () => import("chevrotain"))) ?? {};
+const nearleyMod = await load("nearley", () => import("nearley"));
+
+// The lexer interface nearley's parser calls: reset, next, save, formatError.
+class CalcLexer {
+  re = /[ \t]*(?:((?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?)|([a-zA-Z_][a-zA-Z0-9_]*)|([-+*\/()=])|$)/y;
+  reset(chunk) {
+    this.buf = chunk;
+    this.re.lastIndex = 0;
+  }
+  next() {
+    const at = this.re.lastIndex;
+    const m = this.re.exec(this.buf);
+    if (!m) throw new Error(`no token at ${at}: ${this.buf}`);
+    if (m[3] !== undefined) return { type: m[3], text: m[3], value: m[3] };
+    if (m[1] !== undefined) return { type: "num", text: m[1], value: m[1] };
+    if (m[2] !== undefined) return { type: "name", text: m[2], value: m[2] };
+    return undefined; // the end, after any blanks
+  }
+  save() {}
+  formatError(tok) {
+    return `unexpected ${tok.text}`;
+  }
+}
 
 // Calls bench(workload, library, build) for each row, in this order.
 export function calcRows(bench) {
@@ -149,7 +171,7 @@ export function calcRows(bench) {
   // -------------------------------------------------------------------- nearley
   // Earley with postprocessors that compute the calc value: on characters
   // (`nearley-scannerless`), and on the tokens of a small lexer (`nearley`).
-  {
+  bench("calc", "nearley-scannerless", () => {
     const { Rule, Grammar, Parser } = nearleyMod.default ?? nearleyMod;
     const nil = () => null;
     const grammar = new Grammar([
@@ -184,34 +206,16 @@ export function calcRows(bench) {
       new Rule("start", ["_", "name", "_", { literal: "=" }, "_", "expr", "_"], (d) => d[5]),
     ]);
     grammar.start = "start";
-    bench("calc", "nearley-scannerless", () => (t) => {
+    return (t) => {
       const p = new Parser(grammar);
       p.feed(t);
       if (p.results.length === 0) throw new Error("no parse for: " + t);
       return p.results[0];
-    });
+    };
+  });
 
-    // The lexer interface nearley's parser calls: reset, next, save, formatError.
-    class CalcLexer {
-      re = /[ \t]*(?:((?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?)|([a-zA-Z_][a-zA-Z0-9_]*)|([-+*\/()=])|$)/y;
-      reset(chunk) {
-        this.buf = chunk;
-        this.re.lastIndex = 0;
-      }
-      next() {
-        const at = this.re.lastIndex;
-        const m = this.re.exec(this.buf);
-        if (!m) throw new Error(`no token at ${at}: ${this.buf}`);
-        if (m[3] !== undefined) return { type: m[3], text: m[3], value: m[3] };
-        if (m[1] !== undefined) return { type: "num", text: m[1], value: m[1] };
-        if (m[2] !== undefined) return { type: "name", text: m[2], value: m[2] };
-        return undefined; // the end, after any blanks
-      }
-      save() {}
-      formatError(tok) {
-        return `unexpected ${tok.text}`;
-      }
-    }
+  bench("calc", "nearley", () => {
+    const { Rule, Grammar, Parser } = nearleyMod.default ?? nearleyMod;
     const lit = (c) => ({ literal: c });
     const id = (d) => d[0];
     const tokenGrammar = new Grammar([
@@ -230,11 +234,11 @@ export function calcRows(bench) {
     ]);
     tokenGrammar.start = "start";
     tokenGrammar.lexer = new CalcLexer();
-    bench("calc", "nearley", () => (t) => {
+    return (t) => {
       const p = new Parser(tokenGrammar);
       p.feed(t);
       if (p.results.length === 0) throw new Error("no parse for: " + t);
       return p.results[0];
-    });
-  }
+    };
+  });
 }

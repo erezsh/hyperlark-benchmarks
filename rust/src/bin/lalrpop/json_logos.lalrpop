@@ -1,7 +1,7 @@
 // json.lalrpop's grammar, fed by a logos lexer through lalrpop's external-token
 // API, so the parser is measured apart from lalrpop's built-in lexer.
-use crate::json_libs::Json as JsonValue;
-use crate::json_libs::lalrpop::Tok;
+use harness::Json as JsonValue;
+use crate::json::Tok;
 grammar;
 
 pub Json: JsonValue = Value;

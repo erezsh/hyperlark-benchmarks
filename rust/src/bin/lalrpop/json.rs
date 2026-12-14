@@ -2,12 +2,12 @@
 // other JSON comparator, in its reduce actions. Two rows, as for calc:
 // `builtin-lexer` (lalrpop's per-token-regex lexer) and `logos-lexer` (a logos
 // DFA via the external-token API), so the parser is measured apart from the lexer.
-lalrpop_util::lalrpop_mod!(#[allow(clippy::all, dead_code, unused_variables)] pub builtin, "/json_libs/json.rs");
-lalrpop_util::lalrpop_mod!(#[allow(clippy::all, dead_code, unused_variables)] pub with_logos, "/json_libs/json_logos.rs");
+lalrpop_util::lalrpop_mod!(#[allow(clippy::all, dead_code, unused_variables)] pub builtin, "/bin/lalrpop/json.rs");
+lalrpop_util::lalrpop_mod!(#[allow(clippy::all, dead_code, unused_variables)] pub with_logos, "/bin/lalrpop/json_logos.rs");
 
 use logos::Logos;
 
-use super::Json;
+use harness::Json;
 
 pub fn parse_builtin(p: &builtin::JsonParser, input: &str) -> Json {
     p.parse(input).expect("lalrpop json parse")
@@ -35,7 +35,7 @@ pub enum Tok {
     #[token("null")]
     Null,
     // The token carries the UNESCAPED string, so the grammar action just moves it.
-    #[regex(r#""([^"\\]|\\.)*""#, |lex| super::json_str(lex.slice()))]
+    #[regex(r#""([^"\\]|\\.)*""#, |lex| harness::json_str(lex.slice()))]
     Str(String),
     #[regex(r"-?(0|[1-9][0-9]*)(\.[0-9]+)?([eE][+-]?[0-9]+)?", |lex| lex.slice().parse::<f64>().ok())]
     Num(f64),

@@ -15,7 +15,18 @@ export const hlDir = process.env.HYPERLARK_JS
   ? path.resolve(process.env.HYPERLARK_JS)
   : path.join(HERE, "node_modules/@hyperlark/hyperlark");
 export const hlPackage = JSON.parse(read(path.join(hlDir, "package.json")));
-const { Lark } = await import(pathToFileURL(path.join(hlDir, "src/index.js")).href);
+
+// bench.mjs runs each library in a process of its own (`--library <name>`),
+// and that process loads no other library. A row's library is its name up to
+// the first hyphen: `hyperlark-tree` is Hyperlark's, `nearley-scannerless`
+// nearley's.
+const at = process.argv.indexOf("--library");
+export const LIBRARY = at < 0 ? null : process.argv[at + 1];
+export const libraryOf = (lib) => lib.split("-")[0];
+// The module that `importer` loads, in the process of library `name` only.
+export const load = async (name, importer) => (LIBRARY === name ? importer() : undefined);
+
+const { Lark } = (await load("hyperlark", () => import(pathToFileURL(path.join(hlDir, "src/index.js")).href))) ?? {};
 export const version = (name) => JSON.parse(read(path.join(HERE, "node_modules", name, "package.json"))).version;
 
 // Assign one decoded JSON member. `o[k] = v` on the key "__proto__" sets the

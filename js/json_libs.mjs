@@ -1,6 +1,6 @@
 // The JSON workloads, json and scan: each library's route to the value of
 // the input, which must deep-equal JSON.parse's.
-import { GRAMMARS, hl, read, setMember, treeWalk } from "./common.mjs";
+import { GRAMMARS, hl, load, read, setMember, treeWalk } from "./common.mjs";
 import path from "node:path";
 
 // LALR: an embedded transformer computes the value during the parse.
@@ -36,7 +36,7 @@ const walkJson = (n) => {
 const jsonGrammar = read(path.join(GRAMMARS, "json.lark"));
 
 // ---------------------------------------------------------------------- peggy
-const peggy = (await import("peggy")).default;
+const peggy = (await load("peggy", () => import("peggy")))?.default;
 const peggyJson = () => {
   const p = peggy.generate(String.raw`
     Json = _ v:Value _ { return v; }
@@ -56,7 +56,7 @@ const peggyJson = () => {
 };
 
 // ----------------------------------------------------------------- chevrotain
-const { createToken, Lexer, EmbeddedActionsParser } = await import("chevrotain");
+const { createToken, Lexer, EmbeddedActionsParser } = (await load("chevrotain", () => import("chevrotain"))) ?? {};
 const chevrotainJson = () => {
   const T = {
     LCurly: createToken({ name: "LCurly", pattern: /\{/ }),

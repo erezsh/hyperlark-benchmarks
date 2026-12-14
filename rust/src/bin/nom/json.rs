@@ -6,7 +6,7 @@ use nom::multi::separated_list0;
 use nom::sequence::{delimited, pair, preceded, separated_pair, tuple};
 use nom::IResult;
 
-use super::{json_str, Json};
+use harness::{json_str, Json};
 
 fn ws(i: &str) -> IResult<&str, &str> {
     take_while(|c: char| c == ' ' || c == '\t' || c == '\r' || c == '\n')(i)

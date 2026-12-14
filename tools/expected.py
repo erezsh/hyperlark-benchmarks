@@ -4,8 +4,8 @@
 Computed with no parser under test: JSON through the standard library's
 `json`, calc through the small evaluator below, and the ambiguous sums by
 enumerating every way to bracket them. Before a library is timed, its calc
-answers (every leg), its JSON digest (Python, Rust) and its ambiguous values
-(JavaScript) are checked against this file.
+answers and ambiguous values (every leg) and its JSON digest (Python, Rust)
+are checked against this file.
 
     python3 tools/expected.py          # rewrite inputs/expected.json
     python3 tools/expected.py --check  # fail if it would change

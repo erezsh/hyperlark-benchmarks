@@ -15,6 +15,8 @@ WORKLOADS = {
     "calc": "calc, 720 expressions (85 KB), one parse each",
     "scan": "JSON, 1 MB of long strings",
     "ambig": "ambiguous sums and products, 12 lines with 4 to 9 operators, every parse's value",
+    "ambig_resolve": "the same ambiguous lines, one parse each, chosen by the parser",
+    "c": "C with no symbol table, 337 top-level declarations of tree-sitter's lexer.c, one parse each, chosen by the parser",
 }
 
 
@@ -26,7 +28,9 @@ def method(m):
     text = f"best of {m['runs']} after {m['warmup']} warm-up runs"
     if "build_runs" in m:
         text += (f"; construction, and a new parser's first pass over the input, best of {m['build_runs']} "
-                 f"after {m['build_warmup']}")
+                 f"after {m['build_warmup']}, in one process and as the first parser of a new process (cold)")
+    if m.get("slow_workloads"):
+        text += f"; {', '.join(m['slow_workloads'])}, best of {m['slow_runs']} after {m['slow_warmup']}"
     return text
 
 
@@ -59,14 +63,14 @@ def parse_tables(rows, skip):
 def build_table(rows, workloads):
     best = {(r["workload"], r["lib"], r["metric"]): r["best_s"] for r in rows}
     out = ["", "**Building an LALR parser** (ms)", "",
-           "| input | library | build | build + first pass | warm parse |",
-           "|---|---|--:|--:|--:|"]
+           "| input | library | build | build + first pass | cold build | cold build + first pass | warm parse |",
+           "|---|---|--:|--:|--:|--:|--:|"]
     for w in workloads:
         libs = sorted({lib for (wl, lib, m) in best if (wl, m) == (w, "construct")}, key=lambda lib: (lib != "hyperlark", lib))
         for lib in libs:
             name = f"**{lib}**" if lib.startswith("hyperlark") else lib
-            out.append(f"| {w} | {name} | {ms(best[(w, lib, 'construct')])} | {ms(best[(w, lib, 'first_use')])} "
-                       f"| {ms(best[(w, lib, 'parse')])} |")
+            cells = [best[(w, lib, m)] for m in ("construct", "first_use", "cold_construct", "cold_first_use", "parse")]
+            out.append(f"| {w} | {name} | " + " | ".join(ms(t) for t in cells) + " |")
     return out
 
 

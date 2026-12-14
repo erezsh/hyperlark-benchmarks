@@ -2,10 +2,10 @@ use pest::iterators::Pair;
 use pest::Parser;
 use pest_derive::Parser;
 
-use super::{json_str, Json};
+use harness::{json_str, Json};
 
 #[derive(Parser)]
-#[grammar = "json_libs/json.pest"]
+#[grammar = "bin/pest/json.pest"]
 pub struct JsonParser;
 
 // Build the native value tree from the pest CST (the `value` rule is silent,

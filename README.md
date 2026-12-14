@@ -32,8 +32,9 @@ under test are pinned in the lock files:
 - A C compiler, for tree-sitter and lark-cython.
 - `python3` and `sha256sum`, for the tools.
 - Network access to PyPI, the npm registry, crates.io,
-  static.rust-lang.org and GitHub. uv downloads its CPython from GitHub
-  unless it already has it.
+  static.rust-lang.org, GitHub and www.quut.com. uv downloads its CPython
+  from GitHub unless it already has it. `tools/c.py` fetches the C grammar
+  from www.quut.com.
 - About 400 MB of disk in the checkout, and about 500 MB more for Rust
   1.96.0 if rustup doesn't have it yet. A first run takes a few minutes.
 
@@ -71,7 +72,7 @@ finished, and `run.sh` exits non-zero.
    `inputs/expected.json` holds the answer that each workload must produce.
    `tools/expected.py` computes it: JSON through Python's standard `json`
    module, calc through a small evaluator in that file. For the ambiguous
-   workload it enumerates every way to bracket each line. `run.sh` runs
+   workloads it enumerates every way to bracket each line. `run.sh` runs
    `tools/expected.py --check`, which fails if the file is out of date.
    `json_large.json` repeats a key in 7 objects, and the JSON digest counts
    every member, repeated keys included.
@@ -81,14 +82,31 @@ finished, and `run.sh` exits non-zero.
      integer) and every calc answer. In the build table, Hyperlark, Lark
      and lark-cython must build the same trees.
    - JavaScript: the JSON value must deep-equal the value from `JSON.parse`,
-     and every calc answer must match. For each ambiguous line, the sorted
-     values of all its parses must match.
-   - Rust: every library must build the same JSON value (equal to nom's), its
-     digest must match, and every calc answer must match.
+     and every calc answer must match.
+   - Rust: every library must build the JSON value that serde_json reads,
+     its digest must match, and every calc answer must match. serde_json
+     is not timed. Its value keeps every object member in source order,
+     repeated keys included, as every library's value does.
+   - The ambiguous workloads, in every leg: in `ambig`, the sorted values
+     of all the parses of each line must match the reference. In
+     `ambig_resolve`, each library returns one parse per line. That parse
+     must be one of the line's parses. Its numbers and operators, read left
+     to right, must be the line's own. The parser chooses which of the
+     line's parses to return, so no reference names it. Hyperlark
+     0.1.0-beta.4 and Lark 1.3.1 choose the same parse on every line.
+   - The C workload, in every leg: in `c`, each library returns the one
+     parse that it chooses for each declaration. That parse must be a
+     parse of the declaration under the grammar: its root is the start
+     symbol, each node and its children's symbols are a rule, and its
+     tokens, read left to right, are the declaration's tokens.
 
    A library that fails the check or raises an error is not timed. It is
    listed under `failed` in its leg's JSON and in the report, and `run.sh`
-   exits non-zero. In Rust, a library's error ends the leg instead.
+   exits non-zero. A library's process can also fail as a whole: it exits
+   with an error (a Rust panic, for example), it cannot be started, or it
+   prints something other than its rows. Then all of that library's rows
+   are dropped and the library gets one entry under `failed`. `run.sh`
+   exits non-zero as before, and the leg goes on to the next library.
 4. **The code that runs is the released code.** The lock files pin each
    package by hash: `uv.lock` records the sha256 of each wheel or source
    archive from PyPI (lark-cython comes as a source archive),
@@ -101,11 +119,22 @@ finished, and `run.sh` exits non-zero.
 - The timed loop does warm-up runs, then records the best of N runs. Python
   and JavaScript do 25 runs after 5 warm-up runs. Rust does 50 after 10. The
   median is recorded too, as `median_s`.
+- `c` takes seconds a run for some libraries, so every leg times it with 5
+  runs after 1 warm-up run. The legs record this in their
+  method as `slow_workloads`, `slow_warmup` and `slow_runs`.
 - JavaScript: the timed loop keeps the value that each parse returns in a
   variable, and does not read it. Keeping the value is enough to stop an
   engine from skipping the work of building it. Reading the whole value
   back adds the same time to every row in a table, which narrows the
   ratios between rows.
+- Each library is timed in a process of its own, which loads no other
+  library. The one exception is lark-cython: it is a plugin for Lark, so
+  its process loads Lark too. Python and JavaScript start one interpreter
+  per library, and Rust builds one binary per library. A library's own rows
+  share its process, as they would in one program. Sharing a process with
+  another library can change a library's time: in a single Rust binary,
+  building Hyperlark from source doubled pest's JSON time, though pest's
+  code had not changed.
 - Python: the harness collects garbage before each measurement, so no row
   pays for garbage that earlier rows left behind.
 - Rust: the harness is built with `lto = true` and `codegen-units = 1`.
@@ -113,21 +142,39 @@ finished, and `run.sh` exits non-zero.
 - Python also times building an LALR parser, Hyperlark against Lark and
   lark-cython, on four grammars (json, calc, escaped, python). lark-cython
   takes no postlex, so it has no row for python, whose grammar needs an
-  Indenter. For each grammar and library it
-  builds 1 warm-up parser and then 5 new parsers. It times each new parser
-  three ways: its construction (`construct`), its first pass over the input
-  (`first_parse`), and the two together (`first_use`). All three are
-  measured on that same parser. Each metric's figure is the best of the 5.
-  For json, escaped and python, that first pass is one parse. The calc input
-  has one expression per line, so its first pass is 72 parses, one per line.
-  Hyperlark builds its lexers during the first parse of that pass. The best
+  Indenter. For each grammar and library it builds 1 warm-up parser and
+  then 5 new parsers. It times each new parser three ways: its construction
+  (`construct`), its first pass over the input (`first_parse`), and the
+  two together (`first_use`). All three are measured on that same parser.
+  Each metric's figure is the best of the 5. For json, escaped and python,
+  that first pass is one parse. The calc input has one expression per line,
+  so its first pass is 72 parses, one per line. Both libraries build their
+  lexers' scanners during the first parse of that pass. The best
   construction and the best first pass can come from different parsers.
   Their sum is then lower than what any single new parser cost. `first_use`
   is what one new parser costs up to the end of its first pass over the
-  input. The first parser that a process builds costs more, in both
-  libraries. Every parse in these rows builds the whole tree. Lark's
+  input. These parsers are warm: their process has already built the warm-up
+  parser. The harness also times cold builds. For each grammar and library
+  it starts 1 warm-up process and then 5 new processes. Each process builds
+  one parser, the first of that process, and makes its first pass.
+  The harness times that parser the same three ways: `cold_construct`,
+  `cold_first_parse` and `cold_first_use`. The process imports the library
+  and reads the grammar and the input before the timing starts, so the
+  import is not in these figures. Each cold figure is the best of the 5
+  processes. Every parse in these rows builds the whole tree. Lark's
   `parse()` does. Hyperlark's `parse()` returns a tree that builds its nodes
   as they are read, so the harness calls `parse_eager()` instead.
+- In `ambig`, the libraries return a line's parses in three forms.
+  Hyperlark, Lark and parglare return a shared form: one tree or forest for
+  a line, in which a node holds the alternatives at one point (`_ambig` in
+  Hyperlark and Lark, `Parent` in parglare). The transformer, fold or
+  visitor combines the alternatives' values. NLTK, bnf and rustemo give one
+  tree for each parse, 13,818 trees over the 12 lines, and the harness
+  builds the value of each tree. nearley gives no trees. Its postprocessors,
+  which are functions that the harness's grammar attaches to each rule,
+  build the value of each parse during the parse, so `results` holds the
+  13,818 values. When several parses share a part, nearley builds the value
+  of that part once and reuses it.
 - A run measures one machine, and milliseconds differ between machines.
   Compare rows within a table.
 
@@ -139,14 +186,52 @@ finished, and `run.sh` exits non-zero.
 | `calc_large.txt` | 85 KB. 720 arithmetic expressions, one parse per line. |
 | `json_scan.json` | 1 MB. 430 strings of about 2.5 KB each, so the lexer does most of the work. JavaScript leg only. |
 | `json_medium.json`, `calc_medium.txt`, `escaped_medium.txt`, `python_medium.py` | The inputs for the Python build table. |
-| `ambig.txt` | 12 lines of sums and products of single digits, with 4 to 9 operators. `ambig.lark` gives the operators no precedence and no associativity, so a line with n operators has Catalan(n) parses, 13,818 in all. JavaScript leg only. |
-| `grammars/` | `json.lark`, `calc.lark`, `escaped.lark`, `python.lark`, `ambig.lark`. |
+| `ambig.txt` | 12 lines of sums and products of single digits, with 4 to 9 operators. `ambig.lark` gives the operators no precedence and no associativity, so a line with n operators has Catalan(n) parses, 13,818 in all. Every leg. |
+| `tree_sitter_lexer.i` | 44 KB, 1,219 lines. tree-sitter 0.24.7's `lib/src/lexer.c`, preprocessed. It is the input of `c`, which [The C workload](#the-c-workload) describes. Every leg. |
+| `grammars/` | `json.lark`, `calc.lark`, `escaped.lark`, `python.lark`, `ambig.lark`. `tools/c.py` derives the C grammar files under `inputs/c/` at run time. |
 
 Every library's calc grammar accepts the whole language of `calc.lark`:
 numbers in the forms of Lark's `common.NUMBER` (`1`, `1.`, `1.5` and `.5`,
 each with an optional exponent), unary minus, and an assignment
 `NAME = sum`. The input uses only part of that language: integers, names,
 `+ - * /` and parentheses.
+
+### The C workload
+
+`c` reads C with no symbol table, so a typedef name is an
+identifier. The grammar is then ambiguous wherever only the symbol table
+could tell a type from a variable: `a * b;` declares `b` or multiplies,
+`f(x);` declares `x` or calls `f`, and `(a) - b` casts or subtracts.
+
+The grammar is Jutta Degener's yacc grammar for C11
+(https://www.quut.com/c/ANSI-C-grammar-y-2011.html), which goes back to
+Jeff Lee's of 1985. It has no license, so the repository carries no copy of
+it: `tools/c.py` fetches the page and checks it against a fixed sha256.
+`run.sh` runs `tools/c.py` before the legs. It writes the grammar in each
+library's form under `inputs/c/`, and also
+`rust/src/bin/rustemo/c_parse.rustemo`, which rustemo's `build.rs`
+generates a parser from. Git ignores both.
+
+Three changes make the grammar read typedef names as identifiers:
+
+- `TYPEDEF_NAME` becomes `IDENTIFIER`.
+- `ENUMERATION_CONSTANT` goes, because an enumeration constant is already
+  an identifier in an expression.
+- The type specifiers keep C11's constraint (6.7.2p2) that a typedef name
+  is the only type specifier in its list, and that a list has at least one
+  type specifier. Without that constraint, `T x;` would also read as two type
+  names that declare nothing, and one struct declaration alone would have
+  2^31 parses.
+
+The result has 81 rules and 282 alternatives.
+
+The input was preprocessed with
+`gcc -E -P -undef -nostdinc -D'__attribute__(x)='`, with an empty file for
+each system header that it includes, so names such as `uint32_t` and `bool`
+stay identifiers. `tools/c.py` splits it into its 337 top-level
+declarations (8,553 tokens): a function definition ends at the `}` that
+closes its body, and anything else ends at a `;` outside braces. Each
+declaration is parsed on its own. 321 have one parse, and 16 have 2 to 8.
 
 ## How each library reaches the result
 
@@ -165,8 +250,17 @@ each line's number.
 | Hyperlark LALR, Lark 1.3.1 LALR | A transformer passed to `Lark(..., parser="lalr", transformer=...)` computes the result during the parse. No tree is built. |
 | lark-cython 0.0.17 | Lark's LALR with lark-cython's parser and lexer (a plugin). The same transformer runs during the parse. It reads each number token's `value`, because lark-cython's tokens are not `str`. |
 | Hyperlark Earley, Lark Earley | Parse to a tree, then the same transformer. |
+| Hyperlark Earley, Lark Earley, `ambig` | Earley with each library's default lexer and `ambiguity="explicit"`, which keeps every parse under `_ambig` nodes. Then a transformer that turns each `_ambig` node into the values of its parses. |
+| Hyperlark Earley, Lark Earley, `ambig_resolve` | Earley with each library's default lexer and the default `ambiguity="resolve"`, which keeps one parse. Then a transformer that returns that parse as nested `[operator, left, right]` lists. |
+| Hyperlark Earley, Lark Earley, `c` | Earley with the `basic` lexer and the default `ambiguity="resolve"`. A transformer returns the parse as nested `[rule, child, ...]` lists, with `[terminal, text]` at the leaves. |
 | sly 0.5 | LALR reduce actions. |
 | parsimonious 0.11.0 | A PEG tree, then a plain walk. |
+| parglare 0.22.0 | GLR. A parse returns a forest, in which a `Parent` node holds the alternatives at one point. In `ambig`, parglare's own `visitor` combines the values of each node's alternatives, as the `_ambig` transformer does for Hyperlark and Lark. The `visitor` computes each node of the forest only once, while the transformer computes a shared part of the tree again each time that it reaches it. In `ambig_resolve`, the grammar's actions run over the first tree. |
+| parglare, `c` | GLR, on a list of tokens that the harness's regular expression finds in the timed loop. Each terminal's recognizer takes the next token if it is that terminal. parglare's own lexer tries only the tokens that the parser expects at a point, so after `(length)` read as a cast it takes `&&` as two `&`, where C's lexer takes the longest token wherever it is. Actions build the lists over the forest's first tree. |
+| spark-parser 1.9.0, `ambig_resolve` | Earley, on the tokens of its own scanner. It chooses one parse itself: among the rules that complete at the same point, it takes the one with the shorter right-hand side, and then the one whose rule method's name sorts first. The rule methods build the `[operator, left, right]` lists. It returns one parse only, so it has no `ambig` row. |
+| spark-parser, `c` | Earley, on the tokens that the same regular expression finds in the timed loop. It chooses one parse by its own rule, as in `ambig_resolve`. |
+| NLTK 3.10.4 | `EarleyChartParser`. The terminals of an NLTK grammar are whole tokens, so the harness splits each line with a regular expression and passes `INT` for each number. The parser yields every tree, and the walk reads the numbers back from the line. In `ambig`, the walk computes the value of each tree. In `ambig_resolve`, it takes the first tree. |
+| NLTK, `c` | `EarleyChartParser`, on the terminal names of the tokens that the same regular expression finds in the timed loop. The harness takes the first tree that the parser yields. |
 
 ### JavaScript
 | Library | Route to the result |
@@ -181,7 +275,15 @@ each line's number.
 | `nearley-scannerless` | The same on characters, with no lexer, so it considers every way to split the input. |
 | Hyperlark, `ambig` | Earley with the `basic` lexer and `ambiguity: "explicit"`, which keeps every parse under `_ambig` nodes. The walk turns each `_ambig` node into the values of its parses. |
 | nearley, `ambig` | Every parse in `results`. Postprocessors build each one, on the tokens of a small lexer. |
+| Hyperlark, `ambig_resolve` | Earley with the `basic` lexer and the default `ambiguity: "resolve"`, which keeps one parse. The walk returns that parse as nested `[operator, left, right]` arrays. |
+| nearley, `ambig_resolve` | nearley has no way to keep only one parse: `results` holds every parse, and the harness takes the first. Postprocessors build each parse as arrays, on the tokens of a small lexer. |
+| lezer (`@lezer/lr` 1.4.13), `ambig_resolve` | LR. It splits into parallel parses (GLR) only at the grammar's `~` markers, and it keeps only a few of them, so it returns one parse, which it chooses. A cursor walk turns the tree into `[operator, left, right]` arrays. The harness builds the parser from a grammar string when it starts, with `@lezer/generator` 1.8.1. It returns one parse only, so it has no `ambig` row. |
+| Hyperlark, `c` | Earley with the `basic` lexer and the default `ambiguity: "resolve"`. A walk returns the parse as nested arrays, in the form of Python's lists. |
+| nearley, `c` | On the tokens of a lexer that is built from the same terminals and takes the longest token. Postprocessors build each parse as arrays, and the harness takes the first, as in `ambig_resolve`. |
 | `JSON.parse` | Native. It is there for scale. |
+
+lezer has no C rows: it would need every conflict of the C grammar marked
+by hand.
 
 ### Rust
 | Library | Route to the result |
@@ -192,20 +294,35 @@ each line's number.
 | chumsky 0.9.3 | A typed value. |
 | pest 2.8.7, tree-sitter 0.24.7 | A CST, then a walk. |
 | lalrpop 0.22.2 | Reduce actions, with its built-in lexer (`lalrpop-builtin-lexer`) or a logos 0.14.4 lexer (`lalrpop-logos-lexer`). |
+| Hyperlark, `ambig` | Earley with `LexerSpec::Basic` and `Ambiguity::Explicit`, which keeps every parse under `_ambig` nodes. A fold turns each `_ambig` node into the values of its parses. |
+| Hyperlark, `ambig_resolve` | Earley with `LexerSpec::Basic` and `Ambiguity::Resolve`, which keeps one parse. A fold returns that parse as an `Expr`. |
+| bnf 0.6.0 | Earley on characters, with no lexer, so its grammar spells out the digits and the blanks. `parse_input` returns an iterator over every parse tree. In `ambig`, the harness computes the value of each tree. In `ambig_resolve`, it takes the first tree. |
+| rustemo 0.9.1 | A GLR parser that `build.rs` generates from the grammar. A parse returns a forest. In `ambig`, the grammar's actions build the value of each tree. In `ambig_resolve`, they build the bracketing of the first tree. |
+| tree-sitter, `ambig_resolve` | The grammar is the harness's own (`rust/src/bin/tree-sitter/ambig_grammar/grammar.js`). tree-sitter-cli 0.24.7 generated its `parser.c`, which is checked in, and `build.rs` compiles it. The grammar declares its conflicts, so the parser splits into parallel parses (GLR) at them and returns one parse, which it chooses. A walk over the tree builds an `Expr`. It returns one parse only, so it has no `ambig` row. |
+| santiago 1.3.1, `ambig_resolve` | Earley, on the tokens of its own lexer. Its `grammar!` macro builds the grammar at run time, with no code generation. A parse returns its parse trees as a list, each built in full, and the harness takes the first. `as_abstract_syntax_tree` runs the grammar's actions over that tree. It has no `ambig` row, because santiago 1.3.1 returns only some of the parses of a longer line (32 of the 42 parses of one line with 5 operators, 2,862 of the 4,862 of one with 9), so its values fail the check. |
+| Hyperlark, `c` | Earley with `LexerSpec::Basic` and `Ambiguity::Resolve`. A fold builds the tree. |
+| bnf, `c` | bnf reads characters, so it reads each declaration as its tokens' terminal names, each with a blank after it (`c.bnf`). The harness's scanner (regex-automata) finds the tokens in the timed loop. The harness takes the first tree. |
+| rustemo, `c` | `build.rs` generates a GLR parser from `c_parse.rustemo`, which builds rustemo's generic tree. rustemo's own lexer tries only the tokens that the parser expects, so it would read `int64_t` as `int`. The harness gives it a custom lexer that takes the longest token at each point. It builds the forest's first tree. |
+| santiago, `c` | Built at run time from `c.json`, with santiago's lexer and grammar builders. Each terminal has a rule of its own, since a santiago production names either rules only or lexemes only. |
+
+tree-sitter has no C rows: it would need every conflict of the C grammar
+declared by hand.
 
 ### Rust, built from Hyperlark Source
 
 The `rust-source` leg builds the same Rust harness with the `hyperlark`
 crate's `source` feature, from a Hyperlark Source checkout. Hyperlark
 Source comes with a license, so not every reader can run this leg. The leg
-times only Hyperlark's rows. Linking Hyperlark from source moves the other
-libraries' code, and their times move with it.
+times only Hyperlark's rows. The other libraries' binaries are built from
+the same code in both legs, but this leg does not time them. The `rust`
+leg's figures stand for them.
 
 | Library | Route to the result |
 |---|---|
 | Hyperlark | As in Rust, built from source. |
 | `hyperlark-tree` | As in Rust, built from source. |
 | Hyperlark Earley | As in Rust, built from source. |
+| Hyperlark, `ambig`, `ambig_resolve` and `c` | As in Rust, built from source. |
 | `hyperlark-core-fold`\* | hyperlark-core's `parse_fold` with an `RpnFold`. Its sink dispatches on token and rule ids, which it finds from their names once, and it keeps its own value stack. In a source build, the public `parse_sink` takes the same route, but it looks up each token's and rule's name and calls the `Sink` with that name. |
 
 \* This row uses API that the public `hyperlark` crate doesn't have.
@@ -257,10 +374,11 @@ Every leg writes its file in the same format:
 | `versions` | The other libraries' versions. |
 | `runtime` | The interpreter or compiler. |
 | `method` | The counts of warm-up and timed runs. |
-| `failed` | One entry per workload and library that raised an error, or whose output failed the check against the reference. In Python's build table the entry is per input, and the check is that every library in that table builds the same trees. |
+| `failed` | One entry per workload and library that raised an error, or whose output failed the check against the reference. A library whose process failed as a whole has one entry, which names the library and no workload. In Python's build table the entry is per input, and the check is that every library in that table builds the same trees. |
 | `rows` | One row per timed cell: `{workload, lib, metric, bytes, targets, best_s, median_s, samples_s}`, where `samples_s` holds the time of every timed run. Of these three times, a publication's merged files keep only `best_s`. |
 
-`metric` is `parse`, `construct`, `first_parse` or `first_use`. Python's
+`metric` is `parse`, `construct`, `first_parse`, `first_use`, `cold_construct`,
+`cold_first_parse` or `cold_first_use`. Python's
 build table has its own inputs, and each of them is a workload of its own:
 `json_medium`, `calc_medium`, `escaped_medium` and `python_medium`. A table
 is one leg's rows for one workload and metric.
@@ -270,7 +388,9 @@ is one leg's rows for one workload and metric.
 A publication is a set of runs that `tools/publish.py` has checked,
 committed under `published/<tag>/` and tagged. The tag names the Hyperlark
 release that was measured, as in `v0.1.0-beta.4`. A later publication of
-the same release adds `-2`, `-3` and so on to the tag.
+the same release adds `-2`, `-3` and so on to the tag. The README at a
+publication's tag describes how that publication was measured.
+`v0.1.0-beta.4` was measured with every library of a leg in one process.
 
 ```
 published/<tag>/
@@ -375,14 +495,16 @@ because the ratios differ between CPUs too.
 
 ```
 run.sh
-inputs/     input files, grammars/, SHA256SUMS, expected.json
+inputs/     input files, grammars/, SHA256SUMS, NOTICE, expected.json,
+            c/ (written by tools/c.py, ignored by git)
 python/     bench.py (the harness), common.py, json_libs.py, calc_libs.py,
-            builds.py, pyproject.toml, uv.lock
+            ambig_libs.py, c_libs.py, builds.py, pyproject.toml, uv.lock
 js/         bench.mjs (the harness), common.mjs, json_libs.mjs, calc_libs.mjs,
-            ambig_libs.mjs, package.json, package-lock.json
-rust/       Cargo.toml, Cargo.lock, src/main.rs (the harness),
-            src/json_libs/ and src/calc_libs/: a file per library, and its grammars
-tools/      expected.py, machine.py, report.py, compare.py, publish.py
+            ambig_libs.mjs, c_libs.mjs, package.json, package-lock.json
+rust/       Cargo.toml, Cargo.lock, src/main.rs (runs each library's binary),
+            src/lib.rs (the code they share),
+            src/bin/<library>/: each library's binary, and its grammars
+tools/      expected.py, c.py, machine.py, report.py, compare.py, publish.py
 results/    output of the last run (ignored by git)
 published/  the publications, one directory per release
 ```
@@ -392,4 +514,8 @@ published/  the publications, one directory per release
 This repository is under the MIT license (`LICENSE`). The json, calc and
 python grammars are adapted from Lark and keep Lark's MIT license
 (`inputs/grammars/NOTICE`). The chumsky JSON parser is adapted from
-chumsky's example, under its MIT license (`rust/NOTICE`). Hyperlark itself is under its own license: https://hyperlark.io/licensing/
+chumsky's example, under its MIT license (`rust/NOTICE`).
+`inputs/tree_sitter_lexer.i` comes from tree-sitter and keeps its MIT
+license, except for the parts that come from ICU's headers through
+tree-sitter's copy of them, which keep ICU's license (`inputs/NOTICE`
+holds both). Hyperlark itself is under its own license: https://hyperlark.io/licensing/

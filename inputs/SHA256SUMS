@@ -1,3 +1,4 @@
+a763c2a6e6456f2b61dad08628616c6300afb8b9e2850c6aea972913d496bb2d  ./NOTICE
 1cf7005c1a58592212081add3d5a5b0c510ca9869afcd159a0c62608c0657ae7  ./ambig.txt
 dde47561edabefb7589a858eb8c6a40872707363b996fc4feaa7e6faa735a365  ./calc_large.txt
 2841cefa2f9c2187a9f7bdbd426382d1d2bbd329e2f2fdbb747aa93838a841bf  ./calc_medium.txt
@@ -13,3 +14,4 @@ cc57c9bfcf89cc8814ca2958e0ab1bc1efc751d711f3a2365af117c0c58bf2b4  ./grammars/jso
 efe400a4e03cfa278523179fec97b60f7ab9a58d6432aa2111ed0cdb96ab7606  ./json_medium.json
 bda1f8a817cd1142b0e9db89d0db2c9e7ebeb3aa43eafe9db1c6ad53d83474b3  ./json_scan.json
 994cd29365e6ebb158c17d15dae513f350ac54db21a4c2560060f09808cb982d  ./python_medium.py
+9c5dcdc593a7164da9028efc538f566dfccfb1447a906a587b52338eb9d30407  ./tree_sitter_lexer.i

@@ -1,6 +1,6 @@
 use tree_sitter::{Node, Parser};
 
-use super::{json_str, Json};
+use harness::{json_str, Json};
 
 pub fn new_parser() -> Parser {
     let mut p = Parser::new();

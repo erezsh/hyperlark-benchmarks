@@ -1,7 +1,7 @@
 // JSON for lalrpop, with lalrpop's built-in lexer. Builds the same `Json`
 // value as every other Rust row, in the reduce actions.
 use std::str::FromStr;
-use crate::json_libs::Json as JsonValue;
+use harness::Json as JsonValue;
 grammar;
 
 pub Json: JsonValue = Value;
@@ -35,6 +35,6 @@ Comma1<T>: Vec<T> = {
 
 Num: f64 = <s:r"-?(?:0|[1-9][0-9]*)(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?"> =>
     f64::from_str(s).unwrap();
-// The unescaped string value (`crate::json_libs::json_str` strips the quotes and processes
+// The unescaped string value (`harness::json_str` strips the quotes and processes
 // the escapes) — byte-identical to every other row's `Json::Str`.
-Str: String = <s:r#""(?:[^"\\]|\\.)*""#> => crate::json_libs::json_str(s);
+Str: String = <s:r#""(?:[^"\\]|\\.)*""#> => harness::json_str(s);

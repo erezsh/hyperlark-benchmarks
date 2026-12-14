@@ -1,7 +1,7 @@
 // Adapted from chumsky 0.9.3's examples/json.rs (MIT, see rust/NOTICE).
 use chumsky::prelude::*;
 
-use super::Json;
+use harness::Json;
 
 fn parser() -> impl Parser<char, Json, Error = Simple<char>> {
     recursive(|value| {
@@ -19,14 +19,14 @@ fn parser() -> impl Parser<char, Json, Error = Simple<char>> {
             .map(|s| Json::Num(s.parse().unwrap()))
             .padded();
 
-        // Real JSON unescaping (matching `super::json_str`): each escape maps
+        // Real JSON unescaping (matching `harness::json_str`): each escape maps
         // to its actual char, so `Json::Str` is byte-identical to every row.
         let hex4 = filter(|c: &char| c.is_ascii_hexdigit())
             .repeated()
             .exactly(4)
             .collect::<String>()
             .map(|h| u32::from_str_radix(&h, 16).unwrap());
-        // As in `super::unescape_inner`: a surrogate pair is one char, a
+        // As in `harness::json_str`: a surrogate pair is one char, a
         // lone surrogate U+FFFD.
         let pair = hex4
             .clone()
@@ -34,7 +34,7 @@ fn parser() -> impl Parser<char, Json, Error = Simple<char>> {
             .then_ignore(just('u'))
             .then(hex4.clone())
             .try_map(|(hi, lo), span| {
-                super::surrogate_pair(hi, lo).ok_or_else(|| Simple::custom(span, "not a surrogate pair"))
+                harness::surrogate_pair(hi, lo).ok_or_else(|| Simple::custom(span, "not a surrogate pair"))
             });
         let unicode = hex4
             .clone()

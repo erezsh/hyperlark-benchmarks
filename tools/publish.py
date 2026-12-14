@@ -31,11 +31,16 @@ FROM = {"python": "pypi", "js": "npm", "rust": "crates.io", "rust-source": "Hype
 # Each leg's tables, as (workload, metric), and the libraries in each: a leg's
 # file must hold exactly these rows. A harness change that stops writing a
 # table or a library's row, or adds one, fails here until this list says so.
-BUILD_METRICS = ("construct", "first_parse", "first_use")
+BUILD_METRICS = ("construct", "first_parse", "first_use", "cold_construct", "cold_first_parse", "cold_first_use")
 BUILDS = ("json_medium", "calc_medium", "escaped_medium", "python_medium")
 TABLES = {
     "python": {(w, "parse"): ("hyperlark", "hyperlark-earley", "lark", "lark-cython", "lark-earley", "sly",
                               "parsimonious") for w in ("json", "calc")}
+              # ambig.lark. spark-parser chooses one parse, so it has no ambig row.
+              | {("ambig", "parse"): ("hyperlark", "lark", "parglare", "nltk"),
+                 ("ambig_resolve", "parse"): ("hyperlark", "lark", "parglare", "spark-parser", "nltk")}
+              # C (tools/c.py).
+              | {("c", "parse"): ("hyperlark", "lark", "parglare", "spark-parser", "nltk")}
               # lark-cython takes no postlex, so python_medium (an Indenter) has no lark-cython row.
               | {(w, m): ("hyperlark", "lark") + (("lark-cython",) if w != "python_medium" else ())
                  for w in BUILDS for m in (*BUILD_METRICS, "parse")},
@@ -45,16 +50,28 @@ TABLES = {
         ("calc", "parse"): ("hyperlark", "hyperlark-tree", "hyperlark-earley", "hyperlark-earley-basic",
                             "hyperlark-earley-complete", "peggy", "chevrotain", "nearley-scannerless", "nearley"),
         ("ambig", "parse"): ("hyperlark", "nearley"),
+        # lezer returns one parse, so it has no ambig row.
+        ("ambig_resolve", "parse"): ("hyperlark", "nearley", "lezer"),
+        # lezer would need every conflict of the C grammar marked by hand.
+        ("c", "parse"): ("hyperlark", "nearley"),
     },
     "rust": {
         ("json", "parse"): ("hyperlark", "hyperlark-tree", "hyperlark-earley", "pest", "nom", "chumsky", "tree-sitter",
                             "lalrpop-builtin-lexer", "lalrpop-logos-lexer"),
         ("calc", "parse"): ("hyperlark", "hyperlark-tree", "hyperlark-earley", "nom", "lalrpop-builtin-lexer",
                             "lalrpop-logos-lexer"),
+        ("ambig", "parse"): ("hyperlark", "bnf", "rustemo"),
+        # tree-sitter returns one parse, and santiago misses some parses, so
+        # neither has an ambig row.
+        ("ambig_resolve", "parse"): ("hyperlark", "bnf", "rustemo", "tree-sitter", "santiago"),
+        # tree-sitter would need every conflict of the C grammar declared by
+        # hand.
+        ("c", "parse"): ("hyperlark", "bnf", "rustemo", "santiago"),
     },
     # Hyperlark's rows only, and hyperlark-core's.
     "rust-source": {(w, "parse"): ("hyperlark", "hyperlark-tree", "hyperlark-earley", "hyperlark-core-fold")
-                    for w in ("json", "calc")},
+                    for w in ("json", "calc")}
+                   | {(w, "parse"): ("hyperlark",) for w in ("ambig", "ambig_resolve", "c")},
 }
 MIN_RUNS = 3
 # The most that a library's time relative to Hyperlark's, in one table, may
@@ -187,7 +204,8 @@ def check_rows(where, leg, data):
         if cell in cells:
             problems.append(f"{where}: {'/'.join(cell)} appears twice")
         cells.add(cell)
-        count = method["build_runs"] if r["metric"] in BUILD_METRICS else method["runs"]
+        count = method["build_runs"] if r["metric"] in BUILD_METRICS else \
+            method["slow_runs"] if r["workload"] in method.get("slow_workloads", ()) else method["runs"]
         samples = r.get("samples_s") or []
         if len(samples) != count or not all(0 < x < math.inf for x in samples) or r["best_s"] != min(samples) or \
                 r["median_s"] != statistics.median(samples):

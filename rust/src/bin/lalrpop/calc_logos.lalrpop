@@ -1,6 +1,6 @@
 // calc.lalrpop's grammar, fed by a logos lexer through lalrpop's external-token
 // API, so the parser is measured apart from lalrpop's built-in lexer.
-use crate::calc_libs::lalrpop::Tok;
+use crate::calc::Tok;
 grammar;
 
 pub Calc: f64 = {

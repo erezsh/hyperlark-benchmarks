@@ -1,11 +1,14 @@
 """What every Python workload shares: the inputs, the timing, the row
 format, and the two ways of running a Lark-API parser."""
 import gc
+import importlib
 import json
 import math
 import pathlib
 import statistics
 import struct
+import subprocess
+import sys
 import time
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -15,6 +18,19 @@ EXPECTED = json.loads((INPUTS / "expected.json").read_text(encoding="utf-8"))
 
 PARSE_WARMUP, PARSE_RUNS = 5, 25
 BUILD_WARMUP, BUILD_RUNS = 1, 5
+# Workloads that take seconds a run for some libraries, and their counts.
+SLOW_WORKLOADS = ("c",)
+SLOW_WARMUP, SLOW_RUNS = 1, 5
+
+
+def rerun(*args):
+    """Runs bench.py with `args` in a new process, started as this one was
+    (run.sh's -I included), so it imports the same copies of the libraries.
+    Returns the finished process, its stdout captured."""
+    interpreter_options = sys.orig_argv[1:len(sys.orig_argv) - len(sys.argv)]
+    bench = pathlib.Path(__file__).resolve().parent / "bench.py"
+    return subprocess.run([sys.executable, *interpreter_options, str(bench), *args],
+                          stdout=subprocess.PIPE, text=True, check=False)
 
 
 def read(path):
@@ -58,18 +74,28 @@ def same(a, b):
     return struct.pack("<d", a) == struct.pack("<d", b)
 
 
-def lalr(mod, grammar, make_t, **options):
-    # LALR computes the result during the parse: no tree is built.
+def lalr(module, grammar, make_t, **options):
+    # LALR computes the result during the parse: no tree is built. The module
+    # is imported here, so a process loads only the library it times.
+    mod = importlib.import_module(module)
     p = mod.Lark(read(GRAMMARS / grammar), parser="lalr", maybe_placeholders=False,
                  transformer=make_t(mod.Transformer)(), **options)
     return p.parse
 
 
-def earley(mod, grammar, make_t):
+def earley(module, grammar, make_t, **options):
     # Earley takes no embedded transformer: parse to a tree, then transform it.
-    p = mod.Lark(read(GRAMMARS / grammar), parser="earley", maybe_placeholders=False)
+    mod = importlib.import_module(module)
+    p = mod.Lark(read(GRAMMARS / grammar), parser="earley", maybe_placeholders=False, **options)
     t = make_t(mod.Transformer)()
     return lambda text: t.transform(p.parse(text))
+
+
+def cython_plugins():
+    """The Lark options that make Lark use lark-cython."""
+    import lark_cython
+
+    return {"_plugins": lark_cython.plugins}
 
 
 def sly_runner(lexer_cls, parser_cls):

@@ -3,25 +3,42 @@ name = "hyperlark-benchmarks-rust"
 version = "0.0.0"
 edition = "2021"
 publish = false
+# src/main.rs runs the binary of each library (src/bin/).
+default-run = "hyperlark-benchmarks-rust"
 
 # Its own workspace, also when checked out inside another one.
 [workspace]
 
 [dependencies]
 hyperlark = "=0.1.0-beta.4"
+bnf = "=0.6.0"
 chumsky = "=0.9.3"
 lalrpop-util = { version = "=0.22.2", features = ["lexer"] }
 logos = "=0.14.4"
 nom = "=7.1.3"
 pest = "=2.8.7"
 pest_derive = "=2.8.7"
+rustemo = "=0.9.1"
+santiago = "=1.3.1"
 tree-sitter = "=0.24.7"
 tree-sitter-json = "=0.24.8"
-# Reads inputs/expected.json; not timed.
+tree-sitter-language = "=0.1.9"
+# The tokens of a C declaration, for the libraries that read tokens (timed
+# with them): regex-automata matches, regex escapes.
+regex = "=1.13.2"
+regex-automata = "=0.4.19"
+# Reads inputs/expected.json and the reference JSON value; not timed.
+serde = "1"
 serde_json = { version = "1", features = ["float_roundtrip"] }
 
+[lib]
+# The code that every library's binary shares.
+name = "harness"
+
 [build-dependencies]
+cc = "=1.11.3"
 lalrpop = "=0.22.2"
+rustemo-compiler = "=0.9.1"
 
 [features]
 # With Hyperlark Source (licensed), call the parser's source directly instead

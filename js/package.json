@@ -8,6 +8,8 @@
   },
   "dependencies": {
     "@hyperlark/hyperlark": "0.1.0-beta.4",
+    "@lezer/generator": "1.8.1",
+    "@lezer/lr": "1.4.13",
     "chevrotain": "11.2.0",
     "nearley": "2.20.1",
     "peggy": "4.2.0"

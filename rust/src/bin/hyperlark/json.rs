@@ -4,7 +4,7 @@ use std::vec::Drain;
 
 use hyperlark::{Fold, FoldLeaf, Sink, Token};
 
-use super::{json_str, Json};
+use harness::{json_str, Json};
 
 fn json_leaf(name: &str, text: &str) -> Json {
     match name {
@@ -72,7 +72,7 @@ impl Sink for JsonValue {
 pub mod core {
     use hyperlark_core as hl;
 
-    use super::super::{json_str, Json};
+    use harness::{json_str, Json};
 
     #[derive(Clone, Copy)]
     enum Rule {
