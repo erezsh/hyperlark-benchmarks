@@ -64,6 +64,13 @@ fn main() {
     if source {
         ours.push("hyperlark-core".to_owned());
     } else {
+        // The crate links the prebuilt crate of the target it's built for,
+        // and this names the Linux glibc one, so another target would
+        // record a crate that the build didn't link.
+        if !cfg!(all(target_os = "linux", target_env = "gnu")) {
+            eprintln!("the rust leg runs only on Linux with glibc (see the README's requirements)");
+            std::process::exit(2);
+        }
         ours.push(format!("hyperlark-prebuilt-{}-linux-gnu", std::env::consts::ARCH));
     }
     let others: &[&str] =

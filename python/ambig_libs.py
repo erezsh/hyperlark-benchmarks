@@ -6,7 +6,7 @@ sorted. `ambig_resolve` returns the one parse that the library chooses, as
 
 Which parse a library chooses among equal ones is up to it, so no reference
 can name it: the check is that the result is one of the line's parses. On
-every line, Hyperlark 0.1.0-beta.4 and Lark 1.3.1 choose the same one.
+every line, Hyperlark 0.1.0-beta.5 and Lark choose the same one.
 
 Hyperlark and Lark use Earley with their default lexer: `ambiguity="explicit"`
 keeps every parse, and the default, `ambiguity="resolve"`, chooses one.

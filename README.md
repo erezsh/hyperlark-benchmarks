@@ -9,16 +9,24 @@ under test are pinned in the lock files:
 
 | Leg | Package | Version |
 |---|---|---|
-| Python | PyPI `hyperlark` | 0.1.0b4 |
-| JavaScript | npm `@hyperlark/hyperlark` | 0.1.0-beta.4 |
-| Rust | crates.io `hyperlark` | 0.1.0-beta.4 |
-| Rust, built from Hyperlark Source | a Hyperlark Source checkout | v0.1.0-beta.4 (the checkout's tag) |
+| Python | PyPI `hyperlark` | 0.1.0b5 |
+| JavaScript | npm `@hyperlark/hyperlark` | 0.1.0-beta.5 |
+| Rust | crates.io `hyperlark` | 0.1.0-beta.5 |
+| Rust, built from Hyperlark Source | a Hyperlark Source checkout | v0.1.0-beta.5 (the checkout's tag) |
+
+Lark is installed from a commit on its `master` branch, 70bc2f7, and not from
+its latest release, 1.3.1. `master` has a faster Earley parser that is not in
+a release yet: on the C workload, Lark's Earley parser takes about a third of
+the time it takes in 1.3.1. Lark's other rows are about the same on both. The
+results record Lark's version as `master at 70bc2f7`, because the version
+string at that commit still reads 1.3.1.
 
 ## Requirements
 
-- Linux on x86_64 or aarch64, with glibc 2.17 or later. The Rust crate links a
-  prebuilt parser that is built for those targets. The Python and JavaScript
-  legs have been run on Linux only.
+- Linux on x86_64 or aarch64, with glibc 2.17 or later. The `rust` leg
+  records the Linux glibc prebuilt crate as the one that it linked, so it
+  stops on any other target. The Python and JavaScript legs have been run
+  on Linux only.
 - `uv` 0.10.0 or later. The Python leg uses CPython 3.14 with the GIL
   (`python/.python-version` says `3.14+gil`), and uv before 0.9.8 doesn't
   pick it. Before 0.10.0, `uv lock --upgrade-package` (a step in
@@ -31,10 +39,13 @@ under test are pinned in the lock files:
 - `rustup`. `rust/rust-toolchain.toml` pins Rust 1.96.0.
 - A C compiler, for tree-sitter and lark-cython.
 - `python3` and `sha256sum`, for the tools.
+- `git`, which uv uses to fetch Lark.
 - Network access to PyPI, the npm registry, crates.io,
-  static.rust-lang.org, GitHub and www.quut.com. uv downloads its CPython
-  from GitHub unless it already has it. `tools/c.py` fetches the C grammar
-  from www.quut.com.
+  static.rust-lang.org, GitHub and www.quut.com. uv fetches Lark from
+  GitHub, and downloads its CPython unless it already has it. Recent uv
+  versions try releases.astral.sh first for CPython, and fall back to
+  GitHub when they can't reach that host. `tools/c.py` fetches the C
+  grammar from www.quut.com.
 - About 400 MB of disk in the checkout, and about 500 MB more for Rust
   1.96.0 if rustup doesn't have it yet. A first run takes a few minutes.
 
@@ -93,7 +104,7 @@ finished, and `run.sh` exits non-zero.
      must be one of the line's parses. Its numbers and operators, read left
      to right, must be the line's own. The parser chooses which of the
      line's parses to return, so no reference names it. Hyperlark
-     0.1.0-beta.4 and Lark 1.3.1 choose the same parse on every line.
+     0.1.0-beta.5 and Lark choose the same parse on every line.
    - The C workload, in every leg: in `c`, each library returns the one
      parse that it chooses for each declaration. That parse must be a
      parse of the declaration under the grammar: its root is the start
@@ -111,7 +122,11 @@ finished, and `run.sh` exits non-zero.
    package by hash: `uv.lock` records the sha256 of each wheel or source
    archive from PyPI (lark-cython comes as a source archive),
    `package-lock.json` each package's npm integrity hash, and `Cargo.lock`
-   each crate's checksum. The installers verify them.
+   each crate's checksum. The installers verify them. Lark is the exception:
+   `python/pyproject.toml` asks for its `master` branch, and `uv.lock` pins
+   it to a git commit, 70bc2f7, not to the hash of a file from PyPI. uv
+   checks Lark out at that commit. To move to a later commit, run
+   `uv lock --upgrade-package lark` in `python/`.
 
 ## Method
 
@@ -247,7 +262,7 @@ each line's number.
 
 | Library | Route to the result |
 |---|---|
-| Hyperlark LALR, Lark 1.3.1 LALR | A transformer passed to `Lark(..., parser="lalr", transformer=...)` computes the result during the parse. No tree is built. |
+| Hyperlark LALR, Lark LALR | A transformer passed to `Lark(..., parser="lalr", transformer=...)` computes the result during the parse. No tree is built. |
 | lark-cython 0.0.17 | Lark's LALR with lark-cython's parser and lexer (a plugin). The same transformer runs during the parse. It reads each number token's `value`, because lark-cython's tokens are not `str`. |
 | Hyperlark Earley, Lark Earley | Parse to a tree, then the same transformer. |
 | Hyperlark Earley, Lark Earley, `ambig` | Earley with each library's default lexer and `ambiguity="explicit"`, which keeps every parse under `_ambig` nodes. Then a transformer that turns each `_ambig` node into the values of its parses. |
@@ -267,7 +282,7 @@ each line's number.
 |---|---|
 | Hyperlark LALR | A transformer passed to `Lark`. |
 | `hyperlark-tree` | Parse to a tree, then a plain walk. |
-| Hyperlark Earley | Parse to a tree, then a plain recursive walk that calls a `Transformer`'s callbacks. In 0.1.0-beta.4 the `Transformer` class costs several times a plain walk per node. |
+| Hyperlark Earley | Parse to a tree, then a plain recursive walk that calls a `Transformer`'s callbacks. In 0.1.0-beta.5, Hyperlark's `Transformer` class takes 17% to 27% longer than the plain walk on these workloads (calc 1.17x, json 1.24x, ambig 1.27x). |
 | `hyperlark-earley-basic` | The same, with the `basic` lexer. This is the like-for-like row against `nearley`. |
 | `hyperlark-earley-complete` | The same, with the `dynamic_complete` lexer. This is the like-for-like row against `nearley-scannerless`. |
 | peggy 4.2.0, chevrotain 11.2.0 | Grammar actions. |
@@ -340,7 +355,7 @@ as the caller's own type.
 | `RESULTS=<dir>` | Write results there instead of `results/`. Inside the harness's own git checkout, the directory must be one that git ignores, such as one under `results/`. `run.sh` refuses any other, because the run's own files would count as a change to the harness. A directory outside the checkout is fine. |
 | `HYPERLARK_WHEEL=<file>` | Python: install this wheel in place of the locked release (in `python/.venv-wheel`). |
 | `HYPERLARK_JS=<dir>` | JavaScript: import this package directory in place of the locked release. |
-| `HYPERLARK_CRATES=<dir>` | Rust: a directory of unpacked crate packages, one `<name>-<version>/` directory per crate (`hyperlark`, `hyperlark-types` and both `hyperlark-prebuilt-*`), used in place of crates.io. |
+| `HYPERLARK_CRATES=<dir>` | Rust: a directory of unpacked crate packages, one `<name>-<version>/` directory per crate (`hyperlark`, `hyperlark-types` and the `hyperlark-prebuilt-*` crates), used in place of crates.io. |
 | `HYPERLARK_SOURCE=<dir>` | The `rust-source` leg: a Hyperlark Source checkout, built with the crate's `source` feature. The leg uses its `crates/hyperlark` and `crates/hyperlark-types` in place of crates.io, and its `crates/hyperlark-core` too. Hyperlark Source comes with a license. The `rust` leg ignores this variable. |
 
 To compare two sets of runs:

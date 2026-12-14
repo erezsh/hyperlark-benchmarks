@@ -7,7 +7,7 @@ resolution-markers = [
 ]
 
 [options]
-exclude-newer = "2026-12-05T00:00:00Z"
+exclude-newer = "2026-12-15T00:00:00Z"
 
 [[package]]
 name = "click"
@@ -47,23 +47,23 @@ wheels = [
 
 [[package]]
 name = "hyperlark"
-version = "0.1.0b4"
+version = "0.1.0b5"
 source = { registry = "https://pypi.org/simple" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/aa/26/005e38b9c8103a96d31731e41bc7b6e706295832f723a8ada37564881131/hyperlark-0.1.0b4-cp310-abi3-macosx_13_0_arm64.whl", hash = "sha256:cce981066cb0be3b044da94a9c51e1e5e6932c6545a2d5ac6e4e4008149aa660", size = 1814208, upload-time = "2026-12-04T00:38:57.187Z" },
-    { url = "https://files.pythonhosted.org/packages/2c/1f/f443653180e7611810ec56b2f8b22c768c7a88928ef04e11fcde9cc3f1c7/hyperlark-0.1.0b4-cp310-abi3-macosx_13_0_x86_64.whl", hash = "sha256:5ec664c1fa13dffb4a8efd0ad05a91dff980d54eb43fbe9ab09beb4b6c81886b", size = 1933996, upload-time = "2026-12-04T00:38:58.784Z" },
-    { url = "https://files.pythonhosted.org/packages/1a/0f/73efdfcd07f9efae69bbeb07cd8d8dad5288ffc848fd3c7be7767f7e0dfd/hyperlark-0.1.0b4-cp310-abi3-manylinux_2_17_aarch64.manylinux2014_aarch64.whl", hash = "sha256:569d8bed533161d13d70f4b5bd2696a7e6a0b968824c46242e8831239d6b3f70", size = 1854374, upload-time = "2026-12-04T00:38:59.987Z" },
-    { url = "https://files.pythonhosted.org/packages/70/49/133634d7067d96a5353a932ff821f92938aa6f1fa86f8eb96e595247f0cc/hyperlark-0.1.0b4-cp310-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl", hash = "sha256:bd1c367ef8cbda24fd85f872ff2b2f8f71cc189c12296855d18bbded12b328b3", size = 1989408, upload-time = "2026-12-04T00:39:01.429Z" },
-    { url = "https://files.pythonhosted.org/packages/60/9d/aa25b2b9aee4256fbcdb5b3d50d3c4d3ad72d1199c6940b6b404d779cd47/hyperlark-0.1.0b4-cp310-abi3-musllinux_1_2_aarch64.whl", hash = "sha256:54ee2797e6e93ac2eba162c32f66aef09767fd0f98f34dae7ab191a027235476", size = 2034569, upload-time = "2026-12-04T00:39:02.602Z" },
-    { url = "https://files.pythonhosted.org/packages/bd/f0/26d00efa9e8e3cffc4cd23f8f3e8862ce7287167e40f1858392eae41fde5/hyperlark-0.1.0b4-cp310-abi3-musllinux_1_2_x86_64.whl", hash = "sha256:517a79d49b408e854d5c7a85eea8ae80585092b07b2a441db15181b952bf1541", size = 2200814, upload-time = "2026-12-04T00:39:04.064Z" },
-    { url = "https://files.pythonhosted.org/packages/0b/20/859b0feae59118dc55158a935b5d62db2aaba641bad3c0a9840dc98b052e/hyperlark-0.1.0b4-cp310-abi3-win_amd64.whl", hash = "sha256:1b6eb9bc4faa1228daf879a92ec1a4629798da111e70de6eef6ec8684dec5575", size = 1975162, upload-time = "2026-12-04T00:39:05.371Z" },
-    { url = "https://files.pythonhosted.org/packages/10/e9/3171a10684e0a4102056f5ad78bd9f2869faf36b973b03766345ffb98929/hyperlark-0.1.0b4-cp314-cp314t-macosx_13_0_arm64.whl", hash = "sha256:c42f681a88b652c01928f5959bb4fd9a107f90ee01ee4029cb574318f104ade2", size = 1800363, upload-time = "2026-12-04T00:39:06.814Z" },
-    { url = "https://files.pythonhosted.org/packages/96/40/7330323089ec16feeeba99dd95dfb13ed9e680b8da0a7c724eefa1276ef1/hyperlark-0.1.0b4-cp314-cp314t-macosx_13_0_x86_64.whl", hash = "sha256:42d12f1cc9ae98db67621dc183c9b40f6096caa4aec510cbbc3caef5e734889f", size = 1921919, upload-time = "2026-12-04T00:39:08.306Z" },
-    { url = "https://files.pythonhosted.org/packages/f0/14/8db4bac20d0f3e64dbcff85b7ccc17e2f339ec63dc9bbcbd94aea55ae1d9/hyperlark-0.1.0b4-cp314-cp314t-manylinux_2_17_aarch64.manylinux2014_aarch64.whl", hash = "sha256:0b8722ce95a30c3707ab6600045c470edafa8309951bc44b0a98eaef18315d0b", size = 1843122, upload-time = "2026-12-04T00:39:09.492Z" },
-    { url = "https://files.pythonhosted.org/packages/c3/1e/8fdc2c84177e8435062a8b854ae4fa17a1d90b17abe5167a39732a8c4607/hyperlark-0.1.0b4-cp314-cp314t-manylinux_2_17_x86_64.manylinux2014_x86_64.whl", hash = "sha256:7a96027056ab84f28d66a768c606b16219b91d0cbf17d0434c1c99f1116a3d21", size = 1974144, upload-time = "2026-12-04T00:39:10.726Z" },
-    { url = "https://files.pythonhosted.org/packages/ca/19/5bdfd27fcf0328c2731b21adc19a4e762319bbbc6114f31f2ede2b028252/hyperlark-0.1.0b4-cp314-cp314t-musllinux_1_2_aarch64.whl", hash = "sha256:d0829d130c9ed00314462158e30682efeb6f274ac476142446179201579abd8e", size = 2021903, upload-time = "2026-12-04T00:39:11.896Z" },
-    { url = "https://files.pythonhosted.org/packages/65/8c/b0c71a3592517af69b915dc5988df759e630b3af9b4dffc8f26f7b8356c3/hyperlark-0.1.0b4-cp314-cp314t-musllinux_1_2_x86_64.whl", hash = "sha256:1a8344d4de1dfe1e31dd18c2c73f2f66c26174d01f2eff72ccc34bfeeea804a1", size = 2184792, upload-time = "2026-12-04T00:39:13.105Z" },
-    { url = "https://files.pythonhosted.org/packages/d5/f5/5cff4e7a69c64a7931c5f577c5fd1aa00b6c2e8d04acea25ee3cdc5cdc55/hyperlark-0.1.0b4-cp314-cp314t-win_amd64.whl", hash = "sha256:0cee91e07bac5a5f5071c37de357258bf8066d5416f8c0aa648714c68c746220", size = 1964093, upload-time = "2026-12-04T00:39:14.815Z" },
+    { url = "https://files.pythonhosted.org/packages/ed/54/2a6abb52936b58aa6d7b931b38839a2ad09edb015021d12b895bc8236772/hyperlark-0.1.0b5-cp310-abi3-macosx_13_0_arm64.whl", hash = "sha256:798ce7ef2a99f4ae49f5ac5812700bf8e33e0bf35377e921683bec00415c8bb6", size = 1829183, upload-time = "2026-12-14T00:54:33.222Z" },
+    { url = "https://files.pythonhosted.org/packages/82/63/b6336e860945feb6c1b7360f01e32e16e918a0d3a0c50eba610752b829a9/hyperlark-0.1.0b5-cp310-abi3-macosx_13_0_x86_64.whl", hash = "sha256:405d0814dece4a505ef6847c75370686350a18e397e819d80bfbe34fa8c188b3", size = 1951963, upload-time = "2026-12-14T00:54:34.547Z" },
+    { url = "https://files.pythonhosted.org/packages/49/06/2648336fcc8eb587df48ab1a446794f3ab61ea61a00f68ed1df55ad4fb44/hyperlark-0.1.0b5-cp310-abi3-manylinux_2_17_aarch64.manylinux2014_aarch64.whl", hash = "sha256:15cc540a8a4132b360a403cc804ea18c2272439edee4f65d3bc432193a93dfe6", size = 1867762, upload-time = "2026-12-14T00:54:35.874Z" },
+    { url = "https://files.pythonhosted.org/packages/a2/d8/e0116769c9971c7dbdaad8bb8bea07905fdbee995046ddec0ef5e269b66e/hyperlark-0.1.0b5-cp310-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl", hash = "sha256:9cd57c17cfd5ebdbefef696b486428bd4272f96f08c50da0c6d3e630a1fff738", size = 2005678, upload-time = "2026-12-14T00:54:37.332Z" },
+    { url = "https://files.pythonhosted.org/packages/2b/37/9a5102ba68dacc9bd9376cea79d40338fc16e4df2434564efea5d312c320/hyperlark-0.1.0b5-cp310-abi3-musllinux_1_2_aarch64.whl", hash = "sha256:5f3360201f7e83454430b0123703d2dd7015db0bd62463e4b1c3ce69195dad57", size = 2048554, upload-time = "2026-12-14T00:54:38.587Z" },
+    { url = "https://files.pythonhosted.org/packages/d3/ae/5e4cac99e9ac4821b5121c9e2c52d4669579cb84788e7dad57a59b8c6f70/hyperlark-0.1.0b5-cp310-abi3-musllinux_1_2_x86_64.whl", hash = "sha256:6030b7c1d209f73628e28aaa6efc33dfa270b820c9af193bfbd56ed399c2eb3a", size = 2217479, upload-time = "2026-12-14T00:54:39.866Z" },
+    { url = "https://files.pythonhosted.org/packages/ce/04/1d7fdd0064aa3f117ac99629272c04d01d01c83fd3ce59cb59da4802c229/hyperlark-0.1.0b5-cp310-abi3-win_amd64.whl", hash = "sha256:e9c992b5c42ef260462097e6f0a3bda6c5c16d305ef20d023dddb21b16516ce3", size = 1990145, upload-time = "2026-12-14T00:54:41.278Z" },
+    { url = "https://files.pythonhosted.org/packages/25/93/9cd16b3cf60b79b5d4bfe83a1e153ed1c59558f15a2ffa4909685148bbcf/hyperlark-0.1.0b5-cp314-cp314t-macosx_13_0_arm64.whl", hash = "sha256:4a95427cbbc826eed71065688684dadbfd9b3705405e74beb02ca3ff2e38d7ac", size = 1815650, upload-time = "2026-12-14T00:54:42.507Z" },
+    { url = "https://files.pythonhosted.org/packages/cb/3a/326e6debdd9875cbd08c60890d79d57fc290c9b6a3ca1ff522b9480e4f01/hyperlark-0.1.0b5-cp314-cp314t-macosx_13_0_x86_64.whl", hash = "sha256:4af1907ce4d5319c9f4b1af0e6eaedaf14bfc7f8324f30fb913dba5cb544d7ec", size = 1940232, upload-time = "2026-12-14T00:54:43.521Z" },
+    { url = "https://files.pythonhosted.org/packages/ee/d7/40cdbbf75226e8373c87ff5e4f8bac4087825758b12c6f441bd4ebd61604/hyperlark-0.1.0b5-cp314-cp314t-manylinux_2_17_aarch64.manylinux2014_aarch64.whl", hash = "sha256:56e4299efd2885046d9ad3a5418c27d060503055e66e9b713df5381608a98f19", size = 1856576, upload-time = "2026-12-14T00:54:44.517Z" },
+    { url = "https://files.pythonhosted.org/packages/41/42/a8ef6964e60e0b76ec37e62f7c75c166bf1df9245e49c64c235421a8eb1f/hyperlark-0.1.0b5-cp314-cp314t-manylinux_2_17_x86_64.manylinux2014_x86_64.whl", hash = "sha256:22500ea2f487661a84e922f266687d642ddcb37759ef83be307dfb547b2c226e", size = 1992007, upload-time = "2026-12-14T00:54:45.756Z" },
+    { url = "https://files.pythonhosted.org/packages/6c/33/935dcc48cd7b6e29f062cd8281db05a3cc9b583a09ee7dd0a0317195865f/hyperlark-0.1.0b5-cp314-cp314t-musllinux_1_2_aarch64.whl", hash = "sha256:17efc4eebf80ddc46bad01b22d6170bfa54cf03358fa9ace93a9c3b6bbbc7993", size = 2034098, upload-time = "2026-12-14T00:54:47.119Z" },
+    { url = "https://files.pythonhosted.org/packages/d7/4a/eb3b5c08c71c794d8201d6aebb6b1f82d61006083d9fac99e1e3ae6c1531/hyperlark-0.1.0b5-cp314-cp314t-musllinux_1_2_x86_64.whl", hash = "sha256:939c613937416a6eb8615cf6ab21f46ba47bb45ed7d9362f3d1cec88af6b8802", size = 2201057, upload-time = "2026-12-14T00:54:48.564Z" },
+    { url = "https://files.pythonhosted.org/packages/7f/77/6096852cf46afe771e910178964e00c156cc3754d1f9f3230c339a38cd16/hyperlark-0.1.0b5-cp314-cp314t-win_amd64.whl", hash = "sha256:dd28ece34827fc5ee0d887fb95995546bea88d894cf096a5b9b6903a7a6414ff", size = 1977686, upload-time = "2026-12-14T00:54:49.864Z" },
 ]
 
 [[package]]
@@ -83,8 +83,8 @@ dependencies = [
 
 [package.metadata]
 requires-dist = [
-    { name = "hyperlark", specifier = "==0.1.0b4" },
-    { name = "lark", specifier = "==1.3.1" },
+    { name = "hyperlark", specifier = "==0.1.0b5" },
+    { name = "lark", git = "https://github.com/lark-parser/lark?rev=master" },
     { name = "lark-cython", specifier = "==0.0.17" },
     { name = "nltk", specifier = "==3.10.4" },
     { name = "parglare", specifier = "==0.22.0" },
@@ -108,11 +108,7 @@ wheels = [
 [[package]]
 name = "lark"
 version = "1.3.1"
-source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/da/34/28fff3ab31ccff1fd4f6c7c7b0ceb2b6968d8ea4950663eadcb5720591a0/lark-1.3.1.tar.gz", hash = "sha256:b426a7a6d6d53189d318f2b6236ab5d6429eaf09259f1ca33eb716eed10d2905", size = 382732, upload-time = "2025-10-27T18:25:56.653Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/82/3d/14ce75ef66813643812f3093ab17e46d3a206942ce7376d31ec2d36229e7/lark-1.3.1-py3-none-any.whl", hash = "sha256:c629b661023a014c37da873b4ff58a817398d12635d3bbb2c5a03be7fe5d1e12", size = 113151, upload-time = "2025-10-27T18:25:54.882Z" },
-]
+source = { git = "https://github.com/lark-parser/lark?rev=master#70bc2f773a047b2212e5af45771e9852b07e73f3" }
 
 [[package]]
 name = "lark-cython"

@@ -431,13 +431,18 @@ checksum = "e17592d60ebacc7d5e169f4663c5f84f9161cc90328abcfe8456f41e4dfcb284"
 
 [[package]]
 name = "hyperlark"
-version = "0.1.0-beta.4"
+version = "0.1.0-beta.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "4581f0813c0df016b786b3b595d041acc66f917fd0d6aec18b88cb4e7262355c"
+checksum = "14b8ed50f27c78edc892038a687d7ce149585de1ca6f7349a3f475f31c13d8b8"
 dependencies = [
  "compact_str",
  "hyperlark-prebuilt-aarch64-linux-gnu",
+ "hyperlark-prebuilt-aarch64-linux-musl",
+ "hyperlark-prebuilt-aarch64-macos",
  "hyperlark-prebuilt-x86_64-linux-gnu",
+ "hyperlark-prebuilt-x86_64-linux-musl",
+ "hyperlark-prebuilt-x86_64-macos",
+ "hyperlark-prebuilt-x86_64-windows-msvc",
  "hyperlark-types",
 ]
 
@@ -469,21 +474,51 @@ dependencies = [
 
 [[package]]
 name = "hyperlark-prebuilt-aarch64-linux-gnu"
-version = "0.1.0-beta.4"
+version = "0.1.0-beta.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "3b7ded619cdd64f45217e9ebf07e9488bfa185f2e3fb3c5221154b998fa87740"
+checksum = "a179bfa65cc098dce8436513ac1276afa67a215172f7f6450c7c44499df0d51a"
+
+[[package]]
+name = "hyperlark-prebuilt-aarch64-linux-musl"
+version = "0.1.0-beta.5"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "d53c6361ebfac8bac287ba624737d7007c811c4a11fed825f899f5b66f3b6110"
+
+[[package]]
+name = "hyperlark-prebuilt-aarch64-macos"
+version = "0.1.0-beta.5"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "763cc21c11d41d487f8138128fafc968dc66d3737800b255d5678293e5c48337"
 
 [[package]]
 name = "hyperlark-prebuilt-x86_64-linux-gnu"
-version = "0.1.0-beta.4"
+version = "0.1.0-beta.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "1edbd5909745094e1c25fc83d8edc7fb219b7880c7dd0a05508358c21cea0f28"
+checksum = "3071097b9bd40c9ef81fd370dfc41ccc25beef1ab383a404cd143efb466c5d55"
+
+[[package]]
+name = "hyperlark-prebuilt-x86_64-linux-musl"
+version = "0.1.0-beta.5"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "29529245336da40d54858f4213d70e89880b37272c8d9c2cf0bb62881ffd3823"
+
+[[package]]
+name = "hyperlark-prebuilt-x86_64-macos"
+version = "0.1.0-beta.5"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "daee403ab6ebaf7138ab94b2812505d9a8ca120daf706eb52da4a4ee36c65533"
+
+[[package]]
+name = "hyperlark-prebuilt-x86_64-windows-msvc"
+version = "0.1.0-beta.5"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "5c9ed755ae04f2a5173635580cd895412e2c2d27df58adf872366c9d871f0e55"
 
 [[package]]
 name = "hyperlark-types"
-version = "0.1.0-beta.4"
+version = "0.1.0-beta.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "828f3b6f5f0e34b21dd7a67e15491c11518231f7ab65df21f04124dcf80efabf"
+checksum = "78ccf1d95f0ac2b5dc56a5f2c53810013a6b681a054227b421bffe2efacaff4f"
 
 [[package]]
 name = "indexmap"

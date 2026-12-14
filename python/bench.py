@@ -92,6 +92,18 @@ def installed_from(dist):
     return "pypi" if entry and entry[1] == "https://pypi.org/simple" else "index"
 
 
+def version_of(dist):
+    """The installed version, or for a package installed from git (its PEP 610
+    record) the branch and commit, since a version string can stay the same
+    across commits."""
+    direct = md.distribution(dist).read_text("direct_url.json")
+    vcs = json.loads(direct).get("vcs_info") if direct else None
+    if not vcs:
+        return md.version(dist)
+    # PEP 610 records the branch only if the URL names one.
+    return " at ".join(filter(None, (vcs.get("requested_revision"), vcs["commit_id"][:7])))
+
+
 def reply(result):
     """The end of a process that this script starts (--cold, --library):
     what `result()` returns goes to stdout as JSON. What a library prints
@@ -142,7 +154,7 @@ def main():
         "harness_commit": os.environ.get("HARNESS_COMMIT"),
         "harness_dirty": {"true": True, "false": False}.get(os.environ.get("HARNESS_DIRTY", "")),
         "hyperlark": [{"name": "hyperlark", "version": md.version("hyperlark"), "from": installed_from("hyperlark")}],
-        "versions": {name: md.version(name) for name in ("lark", "lark-cython", "sly", "parsimonious", "parglare", "spark-parser", "nltk")},
+        "versions": {name: version_of(name) for name in ("lark", "lark-cython", "sly", "parsimonious", "parglare", "spark-parser", "nltk")},
         "runtime": f"CPython {platform.python_version()}",
         "method": {"warmup": PARSE_WARMUP, "runs": PARSE_RUNS, "build_warmup": BUILD_WARMUP, "build_runs": BUILD_RUNS,
                    "slow_workloads": list(SLOW_WORKLOADS), "slow_warmup": SLOW_WARMUP, "slow_runs": SLOW_RUNS},

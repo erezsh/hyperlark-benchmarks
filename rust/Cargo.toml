@@ -10,7 +10,7 @@ default-run = "hyperlark-benchmarks-rust"
 [workspace]
 
 [dependencies]
-hyperlark = "=0.1.0-beta.4"
+hyperlark = "=0.1.0-beta.5"
 bnf = "=0.6.0"
 chumsky = "=0.9.3"
 lalrpop-util = { version = "=0.22.2", features = ["lexer"] }
