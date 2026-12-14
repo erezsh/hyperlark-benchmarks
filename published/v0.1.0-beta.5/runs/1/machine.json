@@ -1,0 +1,19 @@
+{
+ "cpu": "Apple",
+ "arch": "aarch64",
+ "cores": 14,
+ "memory_gib": 17.8,
+ "os": "Ubuntu 26.04.1 LTS",
+ "kernel": "7.0.14",
+ "load_start": [
+  0.61474609375,
+  0.3515625,
+  0.27001953125
+ ],
+ "load_end": [
+  1.9619140625,
+  1.2392578125,
+  0.681640625
+ ],
+ "harness_changed": false
+}

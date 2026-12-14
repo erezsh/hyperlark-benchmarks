@@ -1,0 +1,124 @@
+{
+ "failed": [],
+ "harness_commit": "8a8c1986f74149407bb1da891a16b06e5889809a",
+ "harness_dirty": false,
+ "hyperlark": [
+  {
+   "from": "Hyperlark Source v0.1.0-beta.5",
+   "name": "hyperlark",
+   "version": "0.1.0-beta.5"
+  },
+  {
+   "from": "Hyperlark Source v0.1.0-beta.5",
+   "name": "hyperlark-core",
+   "version": "0.1.0-beta.5"
+  },
+  {
+   "from": "Hyperlark Source v0.1.0-beta.5",
+   "name": "hyperlark-types",
+   "version": "0.1.0-beta.5"
+  }
+ ],
+ "method": {
+  "runs": 50,
+  "slow_runs": 5,
+  "slow_warmup": 1,
+  "slow_workloads": [
+   "c"
+  ],
+  "warmup": 10
+ },
+ "runtime": "rustc 1.96.0 (ac68faa20 2026-05-25)",
+ "schema": 1,
+ "versions": {},
+ "rows": [
+  {
+   "workload": "json",
+   "lib": "hyperlark",
+   "metric": "parse",
+   "bytes": 133798,
+   "targets": 1,
+   "best_s": 0.00226675
+  },
+  {
+   "workload": "json",
+   "lib": "hyperlark-tree",
+   "metric": "parse",
+   "bytes": 133798,
+   "targets": 1,
+   "best_s": 0.002693459
+  },
+  {
+   "workload": "json",
+   "lib": "hyperlark-earley",
+   "metric": "parse",
+   "bytes": 133798,
+   "targets": 1,
+   "best_s": 0.018201667
+  },
+  {
+   "workload": "json",
+   "lib": "hyperlark-core-fold",
+   "metric": "parse",
+   "bytes": 133798,
+   "targets": 1,
+   "best_s": 0.002175417
+  },
+  {
+   "workload": "calc",
+   "lib": "hyperlark",
+   "metric": "parse",
+   "bytes": 84550,
+   "targets": 720,
+   "best_s": 0.002461125
+  },
+  {
+   "workload": "calc",
+   "lib": "hyperlark-tree",
+   "metric": "parse",
+   "bytes": 84550,
+   "targets": 720,
+   "best_s": 0.003184958
+  },
+  {
+   "workload": "calc",
+   "lib": "hyperlark-earley",
+   "metric": "parse",
+   "bytes": 84550,
+   "targets": 720,
+   "best_s": 0.0225395
+  },
+  {
+   "workload": "calc",
+   "lib": "hyperlark-core-fold",
+   "metric": "parse",
+   "bytes": 84550,
+   "targets": 720,
+   "best_s": 0.002399084
+  },
+  {
+   "workload": "ambig",
+   "lib": "hyperlark",
+   "metric": "parse",
+   "bytes": 324,
+   "targets": 12,
+   "best_s": 0.001785584
+  },
+  {
+   "workload": "ambig_resolve",
+   "lib": "hyperlark",
+   "metric": "parse",
+   "bytes": 324,
+   "targets": 12,
+   "best_s": 0.0001265
+  },
+  {
+   "workload": "c",
+   "lib": "hyperlark",
+   "metric": "parse",
+   "bytes": 44023,
+   "targets": 337,
+   "best_s": 0.012371083
+  }
+ ]
+}

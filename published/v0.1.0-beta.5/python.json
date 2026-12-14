@@ -1,0 +1,876 @@
+{
+ "schema": 1,
+ "harness_commit": "8a8c1986f74149407bb1da891a16b06e5889809a",
+ "harness_dirty": false,
+ "hyperlark": [
+  {
+   "name": "hyperlark",
+   "version": "0.1.0b5",
+   "from": "pypi"
+  }
+ ],
+ "versions": {
+  "lark": "master at 70bc2f7",
+  "lark-cython": "0.0.17",
+  "sly": "0.5",
+  "parsimonious": "0.11.0",
+  "parglare": "0.22.0",
+  "spark-parser": "1.9.0",
+  "nltk": "3.10.4"
+ },
+ "runtime": "CPython 3.14.8",
+ "method": {
+  "warmup": 5,
+  "runs": 25,
+  "build_warmup": 1,
+  "build_runs": 5,
+  "slow_workloads": [
+   "c"
+  ],
+  "slow_warmup": 1,
+  "slow_runs": 5
+ },
+ "failed": [],
+ "rows": [
+  {
+   "workload": "json",
+   "lib": "hyperlark",
+   "metric": "parse",
+   "bytes": 133798,
+   "targets": 1,
+   "best_s": 0.004752666922286153
+  },
+  {
+   "workload": "json",
+   "lib": "hyperlark-earley",
+   "metric": "parse",
+   "bytes": 133798,
+   "targets": 1,
+   "best_s": 0.03778033400885761
+  },
+  {
+   "workload": "calc",
+   "lib": "hyperlark",
+   "metric": "parse",
+   "bytes": 84550,
+   "targets": 720,
+   "best_s": 0.0063740829937160015
+  },
+  {
+   "workload": "calc",
+   "lib": "hyperlark-earley",
+   "metric": "parse",
+   "bytes": 84550,
+   "targets": 720,
+   "best_s": 0.05247795791365206
+  },
+  {
+   "workload": "ambig",
+   "lib": "hyperlark",
+   "metric": "parse",
+   "bytes": 324,
+   "targets": 12,
+   "best_s": 0.04759245808236301
+  },
+  {
+   "workload": "ambig_resolve",
+   "lib": "hyperlark",
+   "metric": "parse",
+   "bytes": 324,
+   "targets": 12,
+   "best_s": 0.00038299988955259323
+  },
+  {
+   "workload": "c",
+   "lib": "hyperlark",
+   "metric": "parse",
+   "bytes": 44023,
+   "targets": 337,
+   "best_s": 0.0468022080603987
+  },
+  {
+   "workload": "json_medium",
+   "lib": "hyperlark",
+   "metric": "construct",
+   "bytes": 13039,
+   "targets": 1,
+   "best_s": 0.0006843339651823044
+  },
+  {
+   "workload": "json_medium",
+   "lib": "hyperlark",
+   "metric": "first_parse",
+   "bytes": 13039,
+   "targets": 1,
+   "best_s": 0.0008048329036682844
+  },
+  {
+   "workload": "json_medium",
+   "lib": "hyperlark",
+   "metric": "first_use",
+   "bytes": 13039,
+   "targets": 1,
+   "best_s": 0.0014891668688505888
+  },
+  {
+   "workload": "json_medium",
+   "lib": "hyperlark",
+   "metric": "cold_construct",
+   "bytes": 13039,
+   "targets": 1,
+   "best_s": 0.0028051668778061867
+  },
+  {
+   "workload": "json_medium",
+   "lib": "hyperlark",
+   "metric": "cold_first_parse",
+   "bytes": 13039,
+   "targets": 1,
+   "best_s": 0.0009194579906761646
+  },
+  {
+   "workload": "json_medium",
+   "lib": "hyperlark",
+   "metric": "cold_first_use",
+   "bytes": 13039,
+   "targets": 1,
+   "best_s": 0.00373112503439188
+  },
+  {
+   "workload": "json_medium",
+   "lib": "hyperlark",
+   "metric": "parse",
+   "bytes": 13039,
+   "targets": 1,
+   "best_s": 0.0005838749930262566
+  },
+  {
+   "workload": "calc_medium",
+   "lib": "hyperlark",
+   "metric": "construct",
+   "bytes": 8556,
+   "targets": 72,
+   "best_s": 0.0007609580643475056
+  },
+  {
+   "workload": "calc_medium",
+   "lib": "hyperlark",
+   "metric": "first_parse",
+   "bytes": 8556,
+   "targets": 72,
+   "best_s": 0.0010409168899059296
+  },
+  {
+   "workload": "calc_medium",
+   "lib": "hyperlark",
+   "metric": "first_use",
+   "bytes": 8556,
+   "targets": 72,
+   "best_s": 0.0018081669695675373
+  },
+  {
+   "workload": "calc_medium",
+   "lib": "hyperlark",
+   "metric": "cold_construct",
+   "bytes": 8556,
+   "targets": 72,
+   "best_s": 0.002841042121872306
+  },
+  {
+   "workload": "calc_medium",
+   "lib": "hyperlark",
+   "metric": "cold_first_parse",
+   "bytes": 8556,
+   "targets": 72,
+   "best_s": 0.0010753339156508446
+  },
+  {
+   "workload": "calc_medium",
+   "lib": "hyperlark",
+   "metric": "cold_first_use",
+   "bytes": 8556,
+   "targets": 72,
+   "best_s": 0.003968958044424653
+  },
+  {
+   "workload": "calc_medium",
+   "lib": "hyperlark",
+   "metric": "parse",
+   "bytes": 8556,
+   "targets": 72,
+   "best_s": 0.0007460410706698895
+  },
+  {
+   "workload": "escaped_medium",
+   "lib": "hyperlark",
+   "metric": "construct",
+   "bytes": 11430,
+   "targets": 1,
+   "best_s": 0.0002703331410884857
+  },
+  {
+   "workload": "escaped_medium",
+   "lib": "hyperlark",
+   "metric": "first_parse",
+   "bytes": 11430,
+   "targets": 1,
+   "best_s": 0.0001171668991446495
+  },
+  {
+   "workload": "escaped_medium",
+   "lib": "hyperlark",
+   "metric": "first_use",
+   "bytes": 11430,
+   "targets": 1,
+   "best_s": 0.00039483304135501385
+  },
+  {
+   "workload": "escaped_medium",
+   "lib": "hyperlark",
+   "metric": "cold_construct",
+   "bytes": 11430,
+   "targets": 1,
+   "best_s": 0.0022574160248041153
+  },
+  {
+   "workload": "escaped_medium",
+   "lib": "hyperlark",
+   "metric": "cold_first_parse",
+   "bytes": 11430,
+   "targets": 1,
+   "best_s": 0.00015812483616173267
+  },
+  {
+   "workload": "escaped_medium",
+   "lib": "hyperlark",
+   "metric": "cold_first_use",
+   "bytes": 11430,
+   "targets": 1,
+   "best_s": 0.0024200831539928913
+  },
+  {
+   "workload": "escaped_medium",
+   "lib": "hyperlark",
+   "metric": "parse",
+   "bytes": 11430,
+   "targets": 1,
+   "best_s": 8.487491868436337e-05
+  },
+  {
+   "workload": "python_medium",
+   "lib": "hyperlark",
+   "metric": "construct",
+   "bytes": 10179,
+   "targets": 1,
+   "best_s": 0.02124762488529086
+  },
+  {
+   "workload": "python_medium",
+   "lib": "hyperlark",
+   "metric": "first_parse",
+   "bytes": 10179,
+   "targets": 1,
+   "best_s": 0.004887209041044116
+  },
+  {
+   "workload": "python_medium",
+   "lib": "hyperlark",
+   "metric": "first_use",
+   "bytes": 10179,
+   "targets": 1,
+   "best_s": 0.026134833926334977
+  },
+  {
+   "workload": "python_medium",
+   "lib": "hyperlark",
+   "metric": "cold_construct",
+   "bytes": 10179,
+   "targets": 1,
+   "best_s": 0.0240171670448035
+  },
+  {
+   "workload": "python_medium",
+   "lib": "hyperlark",
+   "metric": "cold_first_parse",
+   "bytes": 10179,
+   "targets": 1,
+   "best_s": 0.005070917075499892
+  },
+  {
+   "workload": "python_medium",
+   "lib": "hyperlark",
+   "metric": "cold_first_use",
+   "bytes": 10179,
+   "targets": 1,
+   "best_s": 0.029270834056660533
+  },
+  {
+   "workload": "python_medium",
+   "lib": "hyperlark",
+   "metric": "parse",
+   "bytes": 10179,
+   "targets": 1,
+   "best_s": 0.0014215828850865364
+  },
+  {
+   "workload": "json",
+   "lib": "lark",
+   "metric": "parse",
+   "bytes": 133798,
+   "targets": 1,
+   "best_s": 0.04932608408853412
+  },
+  {
+   "workload": "json",
+   "lib": "lark-earley",
+   "metric": "parse",
+   "bytes": 133798,
+   "targets": 1,
+   "best_s": 1.202735209139064
+  },
+  {
+   "workload": "calc",
+   "lib": "lark",
+   "metric": "parse",
+   "bytes": 84550,
+   "targets": 720,
+   "best_s": 0.06569979200139642
+  },
+  {
+   "workload": "calc",
+   "lib": "lark-earley",
+   "metric": "parse",
+   "bytes": 84550,
+   "targets": 720,
+   "best_s": 1.2239910000935197
+  },
+  {
+   "workload": "ambig",
+   "lib": "lark",
+   "metric": "parse",
+   "bytes": 324,
+   "targets": 12,
+   "best_s": 0.0710133749525994
+  },
+  {
+   "workload": "ambig_resolve",
+   "lib": "lark",
+   "metric": "parse",
+   "bytes": 324,
+   "targets": 12,
+   "best_s": 0.009595915907993913
+  },
+  {
+   "workload": "c",
+   "lib": "lark",
+   "metric": "parse",
+   "bytes": 44023,
+   "targets": 337,
+   "best_s": 1.1097337920218706
+  },
+  {
+   "workload": "json_medium",
+   "lib": "lark",
+   "metric": "construct",
+   "bytes": 13039,
+   "targets": 1,
+   "best_s": 0.004294750047847629
+  },
+  {
+   "workload": "json_medium",
+   "lib": "lark",
+   "metric": "first_parse",
+   "bytes": 13039,
+   "targets": 1,
+   "best_s": 0.005376207875087857
+  },
+  {
+   "workload": "json_medium",
+   "lib": "lark",
+   "metric": "first_use",
+   "bytes": 13039,
+   "targets": 1,
+   "best_s": 0.00972108286805451
+  },
+  {
+   "workload": "json_medium",
+   "lib": "lark",
+   "metric": "cold_construct",
+   "bytes": 13039,
+   "targets": 1,
+   "best_s": 0.00904654199257493
+  },
+  {
+   "workload": "json_medium",
+   "lib": "lark",
+   "metric": "cold_first_parse",
+   "bytes": 13039,
+   "targets": 1,
+   "best_s": 0.005967583041638136
+  },
+  {
+   "workload": "json_medium",
+   "lib": "lark",
+   "metric": "cold_first_use",
+   "bytes": 13039,
+   "targets": 1,
+   "best_s": 0.015080333221703768
+  },
+  {
+   "workload": "json_medium",
+   "lib": "lark",
+   "metric": "parse",
+   "bytes": 13039,
+   "targets": 1,
+   "best_s": 0.0051035829819738865
+  },
+  {
+   "workload": "calc_medium",
+   "lib": "lark",
+   "metric": "construct",
+   "bytes": 8556,
+   "targets": 72,
+   "best_s": 0.0041361660696566105
+  },
+  {
+   "workload": "calc_medium",
+   "lib": "lark",
+   "metric": "first_parse",
+   "bytes": 8556,
+   "targets": 72,
+   "best_s": 0.007074458058923483
+  },
+  {
+   "workload": "calc_medium",
+   "lib": "lark",
+   "metric": "first_use",
+   "bytes": 8556,
+   "targets": 72,
+   "best_s": 0.01123633305542171
+  },
+  {
+   "workload": "calc_medium",
+   "lib": "lark",
+   "metric": "cold_construct",
+   "bytes": 8556,
+   "targets": 72,
+   "best_s": 0.008858750108629465
+  },
+  {
+   "workload": "calc_medium",
+   "lib": "lark",
+   "metric": "cold_first_parse",
+   "bytes": 8556,
+   "targets": 72,
+   "best_s": 0.0073064169846475124
+  },
+  {
+   "workload": "calc_medium",
+   "lib": "lark",
+   "metric": "cold_first_use",
+   "bytes": 8556,
+   "targets": 72,
+   "best_s": 0.016232625115662813
+  },
+  {
+   "workload": "calc_medium",
+   "lib": "lark",
+   "metric": "parse",
+   "bytes": 8556,
+   "targets": 72,
+   "best_s": 0.0066980000119656324
+  },
+  {
+   "workload": "escaped_medium",
+   "lib": "lark",
+   "metric": "construct",
+   "bytes": 11430,
+   "targets": 1,
+   "best_s": 0.002039124956354499
+  },
+  {
+   "workload": "escaped_medium",
+   "lib": "lark",
+   "metric": "first_parse",
+   "bytes": 11430,
+   "targets": 1,
+   "best_s": 0.0011083749122917652
+  },
+  {
+   "workload": "escaped_medium",
+   "lib": "lark",
+   "metric": "first_use",
+   "bytes": 11430,
+   "targets": 1,
+   "best_s": 0.003147499868646264
+  },
+  {
+   "workload": "escaped_medium",
+   "lib": "lark",
+   "metric": "cold_construct",
+   "bytes": 11430,
+   "targets": 1,
+   "best_s": 0.006631084019318223
+  },
+  {
+   "workload": "escaped_medium",
+   "lib": "lark",
+   "metric": "cold_first_parse",
+   "bytes": 11430,
+   "targets": 1,
+   "best_s": 0.0011775419116020203
+  },
+  {
+   "workload": "escaped_medium",
+   "lib": "lark",
+   "metric": "cold_first_use",
+   "bytes": 11430,
+   "targets": 1,
+   "best_s": 0.00793112488463521
+  },
+  {
+   "workload": "escaped_medium",
+   "lib": "lark",
+   "metric": "parse",
+   "bytes": 11430,
+   "targets": 1,
+   "best_s": 0.0010631249751895666
+  },
+  {
+   "workload": "python_medium",
+   "lib": "lark",
+   "metric": "construct",
+   "bytes": 10179,
+   "targets": 1,
+   "best_s": 0.238926291000098
+  },
+  {
+   "workload": "python_medium",
+   "lib": "lark",
+   "metric": "first_parse",
+   "bytes": 10179,
+   "targets": 1,
+   "best_s": 0.017920375103130937
+  },
+  {
+   "workload": "python_medium",
+   "lib": "lark",
+   "metric": "first_use",
+   "bytes": 10179,
+   "targets": 1,
+   "best_s": 0.25703708291985095
+  },
+  {
+   "workload": "python_medium",
+   "lib": "lark",
+   "metric": "cold_construct",
+   "bytes": 10179,
+   "targets": 1,
+   "best_s": 0.2443500419612974
+  },
+  {
+   "workload": "python_medium",
+   "lib": "lark",
+   "metric": "cold_first_parse",
+   "bytes": 10179,
+   "targets": 1,
+   "best_s": 0.025409042136743665
+  },
+  {
+   "workload": "python_medium",
+   "lib": "lark",
+   "metric": "cold_first_use",
+   "bytes": 10179,
+   "targets": 1,
+   "best_s": 0.26975908409804106
+  },
+  {
+   "workload": "python_medium",
+   "lib": "lark",
+   "metric": "parse",
+   "bytes": 10179,
+   "targets": 1,
+   "best_s": 0.015465832781046629
+  },
+  {
+   "workload": "json",
+   "lib": "lark-cython",
+   "metric": "parse",
+   "bytes": 133798,
+   "targets": 1,
+   "best_s": 0.0364783329423517
+  },
+  {
+   "workload": "calc",
+   "lib": "lark-cython",
+   "metric": "parse",
+   "bytes": 84550,
+   "targets": 720,
+   "best_s": 0.05142316687852144
+  },
+  {
+   "workload": "json_medium",
+   "lib": "lark-cython",
+   "metric": "construct",
+   "bytes": 13039,
+   "targets": 1,
+   "best_s": 0.0043695829808712006
+  },
+  {
+   "workload": "json_medium",
+   "lib": "lark-cython",
+   "metric": "first_parse",
+   "bytes": 13039,
+   "targets": 1,
+   "best_s": 0.003857166040688753
+  },
+  {
+   "workload": "json_medium",
+   "lib": "lark-cython",
+   "metric": "first_use",
+   "bytes": 13039,
+   "targets": 1,
+   "best_s": 0.008258332964032888
+  },
+  {
+   "workload": "json_medium",
+   "lib": "lark-cython",
+   "metric": "cold_construct",
+   "bytes": 13039,
+   "targets": 1,
+   "best_s": 0.008992332965135574
+  },
+  {
+   "workload": "json_medium",
+   "lib": "lark-cython",
+   "metric": "cold_first_parse",
+   "bytes": 13039,
+   "targets": 1,
+   "best_s": 0.004520833026617765
+  },
+  {
+   "workload": "json_medium",
+   "lib": "lark-cython",
+   "metric": "cold_first_use",
+   "bytes": 13039,
+   "targets": 1,
+   "best_s": 0.013576457975432277
+  },
+  {
+   "workload": "json_medium",
+   "lib": "lark-cython",
+   "metric": "parse",
+   "bytes": 13039,
+   "targets": 1,
+   "best_s": 0.0036498329136520624
+  },
+  {
+   "workload": "calc_medium",
+   "lib": "lark-cython",
+   "metric": "construct",
+   "bytes": 8556,
+   "targets": 72,
+   "best_s": 0.004150290973484516
+  },
+  {
+   "workload": "calc_medium",
+   "lib": "lark-cython",
+   "metric": "first_parse",
+   "bytes": 8556,
+   "targets": 72,
+   "best_s": 0.005290458910167217
+  },
+  {
+   "workload": "calc_medium",
+   "lib": "lark-cython",
+   "metric": "first_use",
+   "bytes": 8556,
+   "targets": 72,
+   "best_s": 0.009492625016719103
+  },
+  {
+   "workload": "calc_medium",
+   "lib": "lark-cython",
+   "metric": "cold_construct",
+   "bytes": 8556,
+   "targets": 72,
+   "best_s": 0.008854624815285206
+  },
+  {
+   "workload": "calc_medium",
+   "lib": "lark-cython",
+   "metric": "cold_first_parse",
+   "bytes": 8556,
+   "targets": 72,
+   "best_s": 0.005688417004421353
+  },
+  {
+   "workload": "calc_medium",
+   "lib": "lark-cython",
+   "metric": "cold_first_use",
+   "bytes": 8556,
+   "targets": 72,
+   "best_s": 0.014735708944499493
+  },
+  {
+   "workload": "calc_medium",
+   "lib": "lark-cython",
+   "metric": "parse",
+   "bytes": 8556,
+   "targets": 72,
+   "best_s": 0.0051122920121997595
+  },
+  {
+   "workload": "escaped_medium",
+   "lib": "lark-cython",
+   "metric": "construct",
+   "bytes": 11430,
+   "targets": 1,
+   "best_s": 0.0019912500865757465
+  },
+  {
+   "workload": "escaped_medium",
+   "lib": "lark-cython",
+   "metric": "first_parse",
+   "bytes": 11430,
+   "targets": 1,
+   "best_s": 0.000875124940648675
+  },
+  {
+   "workload": "escaped_medium",
+   "lib": "lark-cython",
+   "metric": "first_use",
+   "bytes": 11430,
+   "targets": 1,
+   "best_s": 0.002904958091676235
+  },
+  {
+   "workload": "escaped_medium",
+   "lib": "lark-cython",
+   "metric": "cold_construct",
+   "bytes": 11430,
+   "targets": 1,
+   "best_s": 0.00665508396923542
+  },
+  {
+   "workload": "escaped_medium",
+   "lib": "lark-cython",
+   "metric": "cold_first_parse",
+   "bytes": 11430,
+   "targets": 1,
+   "best_s": 0.0009543329942971468
+  },
+  {
+   "workload": "escaped_medium",
+   "lib": "lark-cython",
+   "metric": "cold_first_use",
+   "bytes": 11430,
+   "targets": 1,
+   "best_s": 0.007630334002897143
+  },
+  {
+   "workload": "escaped_medium",
+   "lib": "lark-cython",
+   "metric": "parse",
+   "bytes": 11430,
+   "targets": 1,
+   "best_s": 0.0008454998023808002
+  },
+  {
+   "workload": "json",
+   "lib": "sly",
+   "metric": "parse",
+   "bytes": 133798,
+   "targets": 1,
+   "best_s": 0.041062291944399476
+  },
+  {
+   "workload": "calc",
+   "lib": "sly",
+   "metric": "parse",
+   "bytes": 84550,
+   "targets": 720,
+   "best_s": 0.03765370906330645
+  },
+  {
+   "workload": "json",
+   "lib": "parsimonious",
+   "metric": "parse",
+   "bytes": 133798,
+   "targets": 1,
+   "best_s": 0.11487850011326373
+  },
+  {
+   "workload": "calc",
+   "lib": "parsimonious",
+   "metric": "parse",
+   "bytes": 84550,
+   "targets": 720,
+   "best_s": 0.12044370896182954
+  },
+  {
+   "workload": "ambig",
+   "lib": "parglare",
+   "metric": "parse",
+   "bytes": 324,
+   "targets": 12,
+   "best_s": 0.005560499848797917
+  },
+  {
+   "workload": "ambig_resolve",
+   "lib": "parglare",
+   "metric": "parse",
+   "bytes": 324,
+   "targets": 12,
+   "best_s": 0.0031182090751826763
+  },
+  {
+   "workload": "c",
+   "lib": "parglare",
+   "metric": "parse",
+   "bytes": 44023,
+   "targets": 337,
+   "best_s": 0.2052730000577867
+  },
+  {
+   "workload": "ambig_resolve",
+   "lib": "spark-parser",
+   "metric": "parse",
+   "bytes": 324,
+   "targets": 12,
+   "best_s": 0.0014647080097347498
+  },
+  {
+   "workload": "c",
+   "lib": "spark-parser",
+   "metric": "parse",
+   "bytes": 44023,
+   "targets": 337,
+   "best_s": 0.09380437480285764
+  },
+  {
+   "workload": "ambig",
+   "lib": "nltk",
+   "metric": "parse",
+   "bytes": 324,
+   "targets": 12,
+   "best_s": 0.07320804102346301
+  },
+  {
+   "workload": "ambig_resolve",
+   "lib": "nltk",
+   "metric": "parse",
+   "bytes": 324,
+   "targets": 12,
+   "best_s": 0.028603625018149614
+  },
+  {
+   "workload": "c",
+   "lib": "nltk",
+   "metric": "parse",
+   "bytes": 44023,
+   "targets": 337,
+   "best_s": 3.415664292871952
+  }
+ ]
+}
