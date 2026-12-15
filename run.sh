@@ -138,10 +138,11 @@ done
 
 (cd "$here/inputs" && sha256sum -c --quiet SHA256SUMS)
 python3 "$here/tools/expected.py" --check
-# The C grammar isn't carried here (it has no license): fetched, checked
-# against a fixed digest, and written in each library's form under inputs/c/,
-# with the declarations of inputs/tree_sitter_lexer.i. The same for ATIS, an
-# English grammar and its test sentences, under inputs/atis/.
+# Neither grammar is carried here: C's has no license, and NLTK's copy of ATIS
+# says that its license is "(probably) similar to" CC BY-NC-SA 3.0. Each is
+# fetched, checked against a fixed digest, and written in each library's form:
+# C's under inputs/c/, with the declarations of inputs/tree_sitter_lexer.i, and
+# ATIS's under inputs/atis/, with its test sentences.
 python3 "$here/tools/c.py"
 python3 "$here/tools/atis.py"
 # The harness's commit, and whether its tree has changes: recorded once for
