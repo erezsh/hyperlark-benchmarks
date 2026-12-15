@@ -1,6 +1,6 @@
 {
  "failed": [],
- "harness_commit": "8a8c1986f74149407bb1da891a16b06e5889809a",
+ "harness_commit": "b5a2e31d6392202a315c63fdb9a89fecbb5994af",
  "harness_dirty": false,
  "hyperlark": [
   {
@@ -24,7 +24,9 @@
   "slow_runs": 5,
   "slow_warmup": 1,
   "slow_workloads": [
-   "c"
+   "c",
+   "atis",
+   "atis_resolve"
   ],
   "warmup": 10
  },
@@ -38,7 +40,7 @@
    "metric": "parse",
    "bytes": 133798,
    "targets": 1,
-   "best_s": 0.00226675
+   "best_s": 0.002233708
   },
   {
    "workload": "json",
@@ -46,7 +48,7 @@
    "metric": "parse",
    "bytes": 133798,
    "targets": 1,
-   "best_s": 0.002693459
+   "best_s": 0.00271875
   },
   {
    "workload": "json",
@@ -54,7 +56,7 @@
    "metric": "parse",
    "bytes": 133798,
    "targets": 1,
-   "best_s": 0.018201667
+   "best_s": 0.017806208
   },
   {
    "workload": "json",
@@ -62,7 +64,7 @@
    "metric": "parse",
    "bytes": 133798,
    "targets": 1,
-   "best_s": 0.002175417
+   "best_s": 0.002143458
   },
   {
    "workload": "calc",
@@ -70,7 +72,7 @@
    "metric": "parse",
    "bytes": 84550,
    "targets": 720,
-   "best_s": 0.002461125
+   "best_s": 0.002447583
   },
   {
    "workload": "calc",
@@ -78,7 +80,7 @@
    "metric": "parse",
    "bytes": 84550,
    "targets": 720,
-   "best_s": 0.003184958
+   "best_s": 0.00318475
   },
   {
    "workload": "calc",
@@ -86,7 +88,7 @@
    "metric": "parse",
    "bytes": 84550,
    "targets": 720,
-   "best_s": 0.0225395
+   "best_s": 0.02243425
   },
   {
    "workload": "calc",
@@ -94,7 +96,7 @@
    "metric": "parse",
    "bytes": 84550,
    "targets": 720,
-   "best_s": 0.002399084
+   "best_s": 0.002376458
   },
   {
    "workload": "ambig",
@@ -102,7 +104,7 @@
    "metric": "parse",
    "bytes": 324,
    "targets": 12,
-   "best_s": 0.001785584
+   "best_s": 0.001784667
   },
   {
    "workload": "ambig_resolve",
@@ -110,7 +112,7 @@
    "metric": "parse",
    "bytes": 324,
    "targets": 12,
-   "best_s": 0.0001265
+   "best_s": 0.000126792
   },
   {
    "workload": "c",
@@ -118,7 +120,23 @@
    "metric": "parse",
    "bytes": 44023,
    "targets": 337,
-   "best_s": 0.012371083
+   "best_s": 0.012322458
+  },
+  {
+   "workload": "atis",
+   "lib": "hyperlark",
+   "metric": "parse",
+   "bytes": 744,
+   "targets": 10,
+   "best_s": 0.026047959
+  },
+  {
+   "workload": "atis_resolve",
+   "lib": "hyperlark",
+   "metric": "parse",
+   "bytes": 744,
+   "targets": 10,
+   "best_s": 0.010352416
   }
  ]
 }

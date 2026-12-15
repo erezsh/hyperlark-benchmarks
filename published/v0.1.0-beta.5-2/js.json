@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "harness_commit": "8a8c1986f74149407bb1da891a16b06e5889809a",
+ "harness_commit": "b5a2e31d6392202a315c63fdb9a89fecbb5994af",
  "harness_dirty": false,
  "hyperlark": [
   {
@@ -21,7 +21,9 @@
   "warmup": 5,
   "runs": 25,
   "slow_workloads": [
-   "c"
+   "c",
+   "atis",
+   "atis_resolve"
   ],
   "slow_warmup": 1,
   "slow_runs": 5
@@ -34,7 +36,7 @@
    "metric": "parse",
    "bytes": 133798,
    "targets": 1,
-   "best_s": 0.0005892079999999993
+   "best_s": 0.0006090829999999982
   },
   {
    "workload": "scan",
@@ -42,7 +44,7 @@
    "metric": "parse",
    "bytes": 1086071,
    "targets": 1,
-   "best_s": 0.00025858300000000157
+   "best_s": 0.0002559580000000068
   },
   {
    "workload": "json",
@@ -50,7 +52,7 @@
    "metric": "parse",
    "bytes": 133798,
    "targets": 1,
-   "best_s": 0.00464549999999997
+   "best_s": 0.004641665999999986
   },
   {
    "workload": "json",
@@ -58,7 +60,7 @@
    "metric": "parse",
    "bytes": 133798,
    "targets": 1,
-   "best_s": 0.005619332999999983
+   "best_s": 0.0055537079999999715
   },
   {
    "workload": "scan",
@@ -66,7 +68,7 @@
    "metric": "parse",
    "bytes": 1086071,
    "targets": 1,
-   "best_s": 0.0026575000000000275
+   "best_s": 0.002663499999999999
   },
   {
    "workload": "scan",
@@ -74,7 +76,7 @@
    "metric": "parse",
    "bytes": 1086071,
    "targets": 1,
-   "best_s": 0.0026447500000000446
+   "best_s": 0.0026631250000000366
   },
   {
    "workload": "json",
@@ -82,7 +84,7 @@
    "metric": "parse",
    "bytes": 133798,
    "targets": 1,
-   "best_s": 0.030735458999999993
+   "best_s": 0.03073958300000004
   },
   {
    "workload": "calc",
@@ -90,7 +92,7 @@
    "metric": "parse",
    "bytes": 84550,
    "targets": 720,
-   "best_s": 0.0054318329999998695
+   "best_s": 0.005356082999999899
   },
   {
    "workload": "calc",
@@ -98,7 +100,7 @@
    "metric": "parse",
    "bytes": 84550,
    "targets": 720,
-   "best_s": 0.006615999999999986
+   "best_s": 0.006512125000000197
   },
   {
    "workload": "calc",
@@ -106,7 +108,7 @@
    "metric": "parse",
    "bytes": 84550,
    "targets": 720,
-   "best_s": 0.04065262500000017
+   "best_s": 0.04067066700000032
   },
   {
    "workload": "calc",
@@ -114,7 +116,7 @@
    "metric": "parse",
    "bytes": 84550,
    "targets": 720,
-   "best_s": 0.025478541999999833
+   "best_s": 0.025584083000000646
   },
   {
    "workload": "calc",
@@ -122,7 +124,7 @@
    "metric": "parse",
    "bytes": 84550,
    "targets": 720,
-   "best_s": 0.05758795800000007
+   "best_s": 0.057952083000000126
   },
   {
    "workload": "ambig",
@@ -130,7 +132,7 @@
    "metric": "parse",
    "bytes": 324,
    "targets": 12,
-   "best_s": 0.0055020409999997355
+   "best_s": 0.002328417000000627
   },
   {
    "workload": "ambig_resolve",
@@ -138,7 +140,7 @@
    "metric": "parse",
    "bytes": 324,
    "targets": 12,
-   "best_s": 0.00023337499999979627
+   "best_s": 0.00023220799999944575
   },
   {
    "workload": "c",
@@ -146,7 +148,23 @@
    "metric": "parse",
    "bytes": 44023,
    "targets": 337,
-   "best_s": 0.019220166999999493
+   "best_s": 0.01926470900000004
+  },
+  {
+   "workload": "atis",
+   "lib": "hyperlark",
+   "metric": "parse",
+   "bytes": 744,
+   "targets": 10,
+   "best_s": 0.01601966700000048
+  },
+  {
+   "workload": "atis_resolve",
+   "lib": "hyperlark",
+   "metric": "parse",
+   "bytes": 744,
+   "targets": 10,
+   "best_s": 0.014713624999999411
   },
   {
    "workload": "json",
@@ -154,7 +172,7 @@
    "metric": "parse",
    "bytes": 133798,
    "targets": 1,
-   "best_s": 0.005625375000000019
+   "best_s": 0.005485417000000012
   },
   {
    "workload": "scan",
@@ -162,7 +180,7 @@
    "metric": "parse",
    "bytes": 1086071,
    "targets": 1,
-   "best_s": 0.018627541000000063
+   "best_s": 0.01835749999999996
   },
   {
    "workload": "calc",
@@ -170,7 +188,7 @@
    "metric": "parse",
    "bytes": 84550,
    "targets": 720,
-   "best_s": 0.0054803750000000945
+   "best_s": 0.005408291999999847
   },
   {
    "workload": "json",
@@ -178,7 +196,7 @@
    "metric": "parse",
    "bytes": 133798,
    "targets": 1,
-   "best_s": 0.003698709000000008
+   "best_s": 0.0036234590000000255
   },
   {
    "workload": "scan",
@@ -186,7 +204,7 @@
    "metric": "parse",
    "bytes": 1086071,
    "targets": 1,
-   "best_s": 0.0033759160000000747
+   "best_s": 0.0033518339999999967
   },
   {
    "workload": "calc",
@@ -194,7 +212,7 @@
    "metric": "parse",
    "bytes": 84550,
    "targets": 720,
-   "best_s": 0.004817916999999966
+   "best_s": 0.004829542000000061
   },
   {
    "workload": "calc",
@@ -202,7 +220,7 @@
    "metric": "parse",
    "bytes": 84550,
    "targets": 720,
-   "best_s": 0.07578924999999981
+   "best_s": 0.07515608299999986
   },
   {
    "workload": "calc",
@@ -210,7 +228,7 @@
    "metric": "parse",
    "bytes": 84550,
    "targets": 720,
-   "best_s": 0.014220542000000023
+   "best_s": 0.01428129200000012
   },
   {
    "workload": "ambig",
@@ -218,7 +236,7 @@
    "metric": "parse",
    "bytes": 324,
    "targets": 12,
-   "best_s": 0.005462125000000015
+   "best_s": 0.005433875000000171
   },
   {
    "workload": "ambig_resolve",
@@ -226,7 +244,7 @@
    "metric": "parse",
    "bytes": 324,
    "targets": 12,
-   "best_s": 0.004158791999999721
+   "best_s": 0.0042324580000004065
   },
   {
    "workload": "c",
@@ -234,7 +252,23 @@
    "metric": "parse",
    "bytes": 44023,
    "targets": 337,
-   "best_s": 0.02432095900000013
+   "best_s": 0.023565165999999863
+  },
+  {
+   "workload": "atis",
+   "lib": "nearley",
+   "metric": "parse",
+   "bytes": 744,
+   "targets": 10,
+   "best_s": 0.11892720800000006
+  },
+  {
+   "workload": "atis_resolve",
+   "lib": "nearley",
+   "metric": "parse",
+   "bytes": 744,
+   "targets": 10,
+   "best_s": 0.11973350000000027
   },
   {
    "workload": "ambig_resolve",
@@ -242,7 +276,7 @@
    "metric": "parse",
    "bytes": 324,
    "targets": 12,
-   "best_s": 0.00026987499999999896
+   "best_s": 0.00026200000000000046
   }
  ]
 }

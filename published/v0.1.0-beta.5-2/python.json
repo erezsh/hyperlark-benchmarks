@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "harness_commit": "8a8c1986f74149407bb1da891a16b06e5889809a",
+ "harness_commit": "b5a2e31d6392202a315c63fdb9a89fecbb5994af",
  "harness_dirty": false,
  "hyperlark": [
   {
@@ -25,7 +25,9 @@
   "build_warmup": 1,
   "build_runs": 5,
   "slow_workloads": [
-   "c"
+   "c",
+   "atis",
+   "atis_resolve"
   ],
   "slow_warmup": 1,
   "slow_runs": 5
@@ -38,7 +40,7 @@
    "metric": "parse",
    "bytes": 133798,
    "targets": 1,
-   "best_s": 0.004752666922286153
+   "best_s": 0.004621000029146671
   },
   {
    "workload": "json",
@@ -46,7 +48,7 @@
    "metric": "parse",
    "bytes": 133798,
    "targets": 1,
-   "best_s": 0.03778033400885761
+   "best_s": 0.03798995795659721
   },
   {
    "workload": "calc",
@@ -54,7 +56,7 @@
    "metric": "parse",
    "bytes": 84550,
    "targets": 720,
-   "best_s": 0.0063740829937160015
+   "best_s": 0.006622833898290992
   },
   {
    "workload": "calc",
@@ -62,7 +64,7 @@
    "metric": "parse",
    "bytes": 84550,
    "targets": 720,
-   "best_s": 0.05247795791365206
+   "best_s": 0.052359375171363354
   },
   {
    "workload": "ambig",
@@ -70,7 +72,7 @@
    "metric": "parse",
    "bytes": 324,
    "targets": 12,
-   "best_s": 0.04759245808236301
+   "best_s": 0.004912792006507516
   },
   {
    "workload": "ambig_resolve",
@@ -78,7 +80,7 @@
    "metric": "parse",
    "bytes": 324,
    "targets": 12,
-   "best_s": 0.00038299988955259323
+   "best_s": 0.00038216705434024334
   },
   {
    "workload": "c",
@@ -86,7 +88,23 @@
    "metric": "parse",
    "bytes": 44023,
    "targets": 337,
-   "best_s": 0.0468022080603987
+   "best_s": 0.04651820915751159
+  },
+  {
+   "workload": "atis",
+   "lib": "hyperlark",
+   "metric": "parse",
+   "bytes": 744,
+   "targets": 10,
+   "best_s": 0.01750325015746057
+  },
+  {
+   "workload": "atis_resolve",
+   "lib": "hyperlark",
+   "metric": "parse",
+   "bytes": 744,
+   "targets": 10,
+   "best_s": 0.010698833968490362
   },
   {
    "workload": "json_medium",
@@ -94,7 +112,7 @@
    "metric": "construct",
    "bytes": 13039,
    "targets": 1,
-   "best_s": 0.0006843339651823044
+   "best_s": 0.0006891668308526278
   },
   {
    "workload": "json_medium",
@@ -102,7 +120,7 @@
    "metric": "first_parse",
    "bytes": 13039,
    "targets": 1,
-   "best_s": 0.0008048329036682844
+   "best_s": 0.000800292007625103
   },
   {
    "workload": "json_medium",
@@ -110,7 +128,7 @@
    "metric": "first_use",
    "bytes": 13039,
    "targets": 1,
-   "best_s": 0.0014891668688505888
+   "best_s": 0.0015194169245660305
   },
   {
    "workload": "json_medium",
@@ -118,7 +136,7 @@
    "metric": "cold_construct",
    "bytes": 13039,
    "targets": 1,
-   "best_s": 0.0028051668778061867
+   "best_s": 0.0026612079236656427
   },
   {
    "workload": "json_medium",
@@ -126,7 +144,7 @@
    "metric": "cold_first_parse",
    "bytes": 13039,
    "targets": 1,
-   "best_s": 0.0009194579906761646
+   "best_s": 0.000911792041733861
   },
   {
    "workload": "json_medium",
@@ -134,7 +152,7 @@
    "metric": "cold_first_use",
    "bytes": 13039,
    "targets": 1,
-   "best_s": 0.00373112503439188
+   "best_s": 0.0037182499654591084
   },
   {
    "workload": "json_medium",
@@ -142,7 +160,7 @@
    "metric": "parse",
    "bytes": 13039,
    "targets": 1,
-   "best_s": 0.0005838749930262566
+   "best_s": 0.0005770830903202295
   },
   {
    "workload": "calc_medium",
@@ -150,7 +168,7 @@
    "metric": "construct",
    "bytes": 8556,
    "targets": 72,
-   "best_s": 0.0007609580643475056
+   "best_s": 0.0007699159905314445
   },
   {
    "workload": "calc_medium",
@@ -158,7 +176,7 @@
    "metric": "first_parse",
    "bytes": 8556,
    "targets": 72,
-   "best_s": 0.0010409168899059296
+   "best_s": 0.001034958055242896
   },
   {
    "workload": "calc_medium",
@@ -166,7 +184,7 @@
    "metric": "first_use",
    "bytes": 8556,
    "targets": 72,
-   "best_s": 0.0018081669695675373
+   "best_s": 0.0018397080712020397
   },
   {
    "workload": "calc_medium",
@@ -174,7 +192,7 @@
    "metric": "cold_construct",
    "bytes": 8556,
    "targets": 72,
-   "best_s": 0.002841042121872306
+   "best_s": 0.002854082966223359
   },
   {
    "workload": "calc_medium",
@@ -182,7 +200,7 @@
    "metric": "cold_first_parse",
    "bytes": 8556,
    "targets": 72,
-   "best_s": 0.0010753339156508446
+   "best_s": 0.001075624953955412
   },
   {
    "workload": "calc_medium",
@@ -190,7 +208,7 @@
    "metric": "cold_first_use",
    "bytes": 8556,
    "targets": 72,
-   "best_s": 0.003968958044424653
+   "best_s": 0.003958042012527585
   },
   {
    "workload": "calc_medium",
@@ -198,7 +216,7 @@
    "metric": "parse",
    "bytes": 8556,
    "targets": 72,
-   "best_s": 0.0007460410706698895
+   "best_s": 0.0007071669679135084
   },
   {
    "workload": "escaped_medium",
@@ -206,7 +224,7 @@
    "metric": "construct",
    "bytes": 11430,
    "targets": 1,
-   "best_s": 0.0002703331410884857
+   "best_s": 0.00025708391331136227
   },
   {
    "workload": "escaped_medium",
@@ -214,7 +232,7 @@
    "metric": "first_parse",
    "bytes": 11430,
    "targets": 1,
-   "best_s": 0.0001171668991446495
+   "best_s": 0.00011670798994600773
   },
   {
    "workload": "escaped_medium",
@@ -222,7 +240,7 @@
    "metric": "first_use",
    "bytes": 11430,
    "targets": 1,
-   "best_s": 0.00039483304135501385
+   "best_s": 0.00037379190325737
   },
   {
    "workload": "escaped_medium",
@@ -230,7 +248,7 @@
    "metric": "cold_construct",
    "bytes": 11430,
    "targets": 1,
-   "best_s": 0.0022574160248041153
+   "best_s": 0.002247750060632825
   },
   {
    "workload": "escaped_medium",
@@ -238,7 +256,7 @@
    "metric": "cold_first_parse",
    "bytes": 11430,
    "targets": 1,
-   "best_s": 0.00015812483616173267
+   "best_s": 0.00017604115419089794
   },
   {
    "workload": "escaped_medium",
@@ -246,7 +264,7 @@
    "metric": "cold_first_use",
    "bytes": 11430,
    "targets": 1,
-   "best_s": 0.0024200831539928913
+   "best_s": 0.0024439580738544464
   },
   {
    "workload": "escaped_medium",
@@ -254,7 +272,7 @@
    "metric": "parse",
    "bytes": 11430,
    "targets": 1,
-   "best_s": 8.487491868436337e-05
+   "best_s": 8.416688069701195e-05
   },
   {
    "workload": "python_medium",
@@ -262,7 +280,7 @@
    "metric": "construct",
    "bytes": 10179,
    "targets": 1,
-   "best_s": 0.02124762488529086
+   "best_s": 0.021290458040311933
   },
   {
    "workload": "python_medium",
@@ -270,7 +288,7 @@
    "metric": "first_parse",
    "bytes": 10179,
    "targets": 1,
-   "best_s": 0.004887209041044116
+   "best_s": 0.004965542117133737
   },
   {
    "workload": "python_medium",
@@ -278,7 +296,7 @@
    "metric": "first_use",
    "bytes": 10179,
    "targets": 1,
-   "best_s": 0.026134833926334977
+   "best_s": 0.026367458049207926
   },
   {
    "workload": "python_medium",
@@ -286,7 +304,7 @@
    "metric": "cold_construct",
    "bytes": 10179,
    "targets": 1,
-   "best_s": 0.0240171670448035
+   "best_s": 0.023590125143527985
   },
   {
    "workload": "python_medium",
@@ -294,7 +312,7 @@
    "metric": "cold_first_parse",
    "bytes": 10179,
    "targets": 1,
-   "best_s": 0.005070917075499892
+   "best_s": 0.00507079204544425
   },
   {
    "workload": "python_medium",
@@ -302,7 +320,7 @@
    "metric": "cold_first_use",
    "bytes": 10179,
    "targets": 1,
-   "best_s": 0.029270834056660533
+   "best_s": 0.028752541169524193
   },
   {
    "workload": "python_medium",
@@ -310,7 +328,7 @@
    "metric": "parse",
    "bytes": 10179,
    "targets": 1,
-   "best_s": 0.0014215828850865364
+   "best_s": 0.0013923340011388063
   },
   {
    "workload": "json",
@@ -318,7 +336,7 @@
    "metric": "parse",
    "bytes": 133798,
    "targets": 1,
-   "best_s": 0.04932608408853412
+   "best_s": 0.04939766717143357
   },
   {
    "workload": "json",
@@ -326,7 +344,7 @@
    "metric": "parse",
    "bytes": 133798,
    "targets": 1,
-   "best_s": 1.202735209139064
+   "best_s": 1.2037824590224773
   },
   {
    "workload": "calc",
@@ -334,7 +352,7 @@
    "metric": "parse",
    "bytes": 84550,
    "targets": 720,
-   "best_s": 0.06569979200139642
+   "best_s": 0.06575366714969277
   },
   {
    "workload": "calc",
@@ -342,7 +360,7 @@
    "metric": "parse",
    "bytes": 84550,
    "targets": 720,
-   "best_s": 1.2239910000935197
+   "best_s": 1.2288796249777079
   },
   {
    "workload": "ambig",
@@ -350,7 +368,7 @@
    "metric": "parse",
    "bytes": 324,
    "targets": 12,
-   "best_s": 0.0710133749525994
+   "best_s": 0.026348166167736053
   },
   {
    "workload": "ambig_resolve",
@@ -358,7 +376,7 @@
    "metric": "parse",
    "bytes": 324,
    "targets": 12,
-   "best_s": 0.009595915907993913
+   "best_s": 0.009825041051954031
   },
   {
    "workload": "c",
@@ -366,7 +384,23 @@
    "metric": "parse",
    "bytes": 44023,
    "targets": 337,
-   "best_s": 1.1097337920218706
+   "best_s": 1.1257868339307606
+  },
+  {
+   "workload": "atis",
+   "lib": "lark",
+   "metric": "parse",
+   "bytes": 744,
+   "targets": 10,
+   "best_s": 3.5062857519369572
+  },
+  {
+   "workload": "atis_resolve",
+   "lib": "lark",
+   "metric": "parse",
+   "bytes": 744,
+   "targets": 10,
+   "best_s": 3.5029429181013256
   },
   {
    "workload": "json_medium",
@@ -374,7 +408,7 @@
    "metric": "construct",
    "bytes": 13039,
    "targets": 1,
-   "best_s": 0.004294750047847629
+   "best_s": 0.0043663340620696545
   },
   {
    "workload": "json_medium",
@@ -382,7 +416,7 @@
    "metric": "first_parse",
    "bytes": 13039,
    "targets": 1,
-   "best_s": 0.005376207875087857
+   "best_s": 0.005286625120788813
   },
   {
    "workload": "json_medium",
@@ -390,7 +424,7 @@
    "metric": "first_use",
    "bytes": 13039,
    "targets": 1,
-   "best_s": 0.00972108286805451
+   "best_s": 0.009661125019192696
   },
   {
    "workload": "json_medium",
@@ -398,7 +432,7 @@
    "metric": "cold_construct",
    "bytes": 13039,
    "targets": 1,
-   "best_s": 0.00904654199257493
+   "best_s": 0.008867209078744054
   },
   {
    "workload": "json_medium",
@@ -406,7 +440,7 @@
    "metric": "cold_first_parse",
    "bytes": 13039,
    "targets": 1,
-   "best_s": 0.005967583041638136
+   "best_s": 0.0058865000028163195
   },
   {
    "workload": "json_medium",
@@ -414,7 +448,7 @@
    "metric": "cold_first_use",
    "bytes": 13039,
    "targets": 1,
-   "best_s": 0.015080333221703768
+   "best_s": 0.014848625054582953
   },
   {
    "workload": "json_medium",
@@ -422,7 +456,7 @@
    "metric": "parse",
    "bytes": 13039,
    "targets": 1,
-   "best_s": 0.0051035829819738865
+   "best_s": 0.005142957903444767
   },
   {
    "workload": "calc_medium",
@@ -430,7 +464,7 @@
    "metric": "construct",
    "bytes": 8556,
    "targets": 72,
-   "best_s": 0.0041361660696566105
+   "best_s": 0.0041770420502871275
   },
   {
    "workload": "calc_medium",
@@ -438,7 +472,7 @@
    "metric": "first_parse",
    "bytes": 8556,
    "targets": 72,
-   "best_s": 0.007074458058923483
+   "best_s": 0.006982667138800025
   },
   {
    "workload": "calc_medium",
@@ -446,7 +480,7 @@
    "metric": "first_use",
    "bytes": 8556,
    "targets": 72,
-   "best_s": 0.01123633305542171
+   "best_s": 0.011159709189087152
   },
   {
    "workload": "calc_medium",
@@ -454,7 +488,7 @@
    "metric": "cold_construct",
    "bytes": 8556,
    "targets": 72,
-   "best_s": 0.008858750108629465
+   "best_s": 0.00878537492826581
   },
   {
    "workload": "calc_medium",
@@ -462,7 +496,7 @@
    "metric": "cold_first_parse",
    "bytes": 8556,
    "targets": 72,
-   "best_s": 0.0073064169846475124
+   "best_s": 0.007329208077862859
   },
   {
    "workload": "calc_medium",
@@ -470,7 +504,7 @@
    "metric": "cold_first_use",
    "bytes": 8556,
    "targets": 72,
-   "best_s": 0.016232625115662813
+   "best_s": 0.016130165895447135
   },
   {
    "workload": "calc_medium",
@@ -478,7 +512,7 @@
    "metric": "parse",
    "bytes": 8556,
    "targets": 72,
-   "best_s": 0.0066980000119656324
+   "best_s": 0.00683379196561873
   },
   {
    "workload": "escaped_medium",
@@ -486,7 +520,7 @@
    "metric": "construct",
    "bytes": 11430,
    "targets": 1,
-   "best_s": 0.002039124956354499
+   "best_s": 0.0020122909918427467
   },
   {
    "workload": "escaped_medium",
@@ -494,7 +528,7 @@
    "metric": "first_parse",
    "bytes": 11430,
    "targets": 1,
-   "best_s": 0.0011083749122917652
+   "best_s": 0.0011180839501321316
   },
   {
    "workload": "escaped_medium",
@@ -502,7 +536,7 @@
    "metric": "first_use",
    "bytes": 11430,
    "targets": 1,
-   "best_s": 0.003147499868646264
+   "best_s": 0.003158499952405691
   },
   {
    "workload": "escaped_medium",
@@ -510,7 +544,7 @@
    "metric": "cold_construct",
    "bytes": 11430,
    "targets": 1,
-   "best_s": 0.006631084019318223
+   "best_s": 0.006503000156953931
   },
   {
    "workload": "escaped_medium",
@@ -518,7 +552,7 @@
    "metric": "cold_first_parse",
    "bytes": 11430,
    "targets": 1,
-   "best_s": 0.0011775419116020203
+   "best_s": 0.0011549580376595259
   },
   {
    "workload": "escaped_medium",
@@ -526,7 +560,7 @@
    "metric": "cold_first_use",
    "bytes": 11430,
    "targets": 1,
-   "best_s": 0.00793112488463521
+   "best_s": 0.0076680839993059635
   },
   {
    "workload": "escaped_medium",
@@ -534,7 +568,7 @@
    "metric": "parse",
    "bytes": 11430,
    "targets": 1,
-   "best_s": 0.0010631249751895666
+   "best_s": 0.0010689999908208847
   },
   {
    "workload": "python_medium",
@@ -542,7 +576,7 @@
    "metric": "construct",
    "bytes": 10179,
    "targets": 1,
-   "best_s": 0.238926291000098
+   "best_s": 0.23737458395771682
   },
   {
    "workload": "python_medium",
@@ -550,7 +584,7 @@
    "metric": "first_parse",
    "bytes": 10179,
    "targets": 1,
-   "best_s": 0.017920375103130937
+   "best_s": 0.017648459179326892
   },
   {
    "workload": "python_medium",
@@ -558,7 +592,7 @@
    "metric": "first_use",
    "bytes": 10179,
    "targets": 1,
-   "best_s": 0.25703708291985095
+   "best_s": 0.2560313339345157
   },
   {
    "workload": "python_medium",
@@ -566,7 +600,7 @@
    "metric": "cold_construct",
    "bytes": 10179,
    "targets": 1,
-   "best_s": 0.2443500419612974
+   "best_s": 0.24443970783613622
   },
   {
    "workload": "python_medium",
@@ -574,7 +608,7 @@
    "metric": "cold_first_parse",
    "bytes": 10179,
    "targets": 1,
-   "best_s": 0.025409042136743665
+   "best_s": 0.025248375022783875
   },
   {
    "workload": "python_medium",
@@ -582,7 +616,7 @@
    "metric": "cold_first_use",
    "bytes": 10179,
    "targets": 1,
-   "best_s": 0.26975908409804106
+   "best_s": 0.2696880828589201
   },
   {
    "workload": "python_medium",
@@ -590,7 +624,7 @@
    "metric": "parse",
    "bytes": 10179,
    "targets": 1,
-   "best_s": 0.015465832781046629
+   "best_s": 0.015622749924659729
   },
   {
    "workload": "json",
@@ -598,7 +632,7 @@
    "metric": "parse",
    "bytes": 133798,
    "targets": 1,
-   "best_s": 0.0364783329423517
+   "best_s": 0.036852666875347495
   },
   {
    "workload": "calc",
@@ -606,7 +640,7 @@
    "metric": "parse",
    "bytes": 84550,
    "targets": 720,
-   "best_s": 0.05142316687852144
+   "best_s": 0.050673540914431214
   },
   {
    "workload": "json_medium",
@@ -614,7 +648,7 @@
    "metric": "construct",
    "bytes": 13039,
    "targets": 1,
-   "best_s": 0.0043695829808712006
+   "best_s": 0.0042651251424103975
   },
   {
    "workload": "json_medium",
@@ -622,7 +656,7 @@
    "metric": "first_parse",
    "bytes": 13039,
    "targets": 1,
-   "best_s": 0.003857166040688753
+   "best_s": 0.003923707874491811
   },
   {
    "workload": "json_medium",
@@ -630,7 +664,7 @@
    "metric": "first_use",
    "bytes": 13039,
    "targets": 1,
-   "best_s": 0.008258332964032888
+   "best_s": 0.00820033298805356
   },
   {
    "workload": "json_medium",
@@ -638,7 +672,7 @@
    "metric": "cold_construct",
    "bytes": 13039,
    "targets": 1,
-   "best_s": 0.008992332965135574
+   "best_s": 0.009057832881808281
   },
   {
    "workload": "json_medium",
@@ -646,7 +680,7 @@
    "metric": "cold_first_parse",
    "bytes": 13039,
    "targets": 1,
-   "best_s": 0.004520833026617765
+   "best_s": 0.004430790897458792
   },
   {
    "workload": "json_medium",
@@ -654,7 +688,7 @@
    "metric": "cold_first_use",
    "bytes": 13039,
    "targets": 1,
-   "best_s": 0.013576457975432277
+   "best_s": 0.013664457947015762
   },
   {
    "workload": "json_medium",
@@ -662,7 +696,7 @@
    "metric": "parse",
    "bytes": 13039,
    "targets": 1,
-   "best_s": 0.0036498329136520624
+   "best_s": 0.0036237500607967377
   },
   {
    "workload": "calc_medium",
@@ -670,7 +704,7 @@
    "metric": "construct",
    "bytes": 8556,
    "targets": 72,
-   "best_s": 0.004150290973484516
+   "best_s": 0.004116042051464319
   },
   {
    "workload": "calc_medium",
@@ -678,7 +712,7 @@
    "metric": "first_parse",
    "bytes": 8556,
    "targets": 72,
-   "best_s": 0.005290458910167217
+   "best_s": 0.0053350001107901335
   },
   {
    "workload": "calc_medium",
@@ -686,7 +720,7 @@
    "metric": "first_use",
    "bytes": 8556,
    "targets": 72,
-   "best_s": 0.009492625016719103
+   "best_s": 0.009499917039647698
   },
   {
    "workload": "calc_medium",
@@ -694,7 +728,7 @@
    "metric": "cold_construct",
    "bytes": 8556,
    "targets": 72,
-   "best_s": 0.008854624815285206
+   "best_s": 0.008756457827985287
   },
   {
    "workload": "calc_medium",
@@ -702,7 +736,7 @@
    "metric": "cold_first_parse",
    "bytes": 8556,
    "targets": 72,
-   "best_s": 0.005688417004421353
+   "best_s": 0.005866624880582094
   },
   {
    "workload": "calc_medium",
@@ -710,7 +744,7 @@
    "metric": "cold_first_use",
    "bytes": 8556,
    "targets": 72,
-   "best_s": 0.014735708944499493
+   "best_s": 0.014631291851401329
   },
   {
    "workload": "calc_medium",
@@ -718,7 +752,7 @@
    "metric": "parse",
    "bytes": 8556,
    "targets": 72,
-   "best_s": 0.0051122920121997595
+   "best_s": 0.0051347080152481794
   },
   {
    "workload": "escaped_medium",
@@ -726,7 +760,7 @@
    "metric": "construct",
    "bytes": 11430,
    "targets": 1,
-   "best_s": 0.0019912500865757465
+   "best_s": 0.0020417498890310526
   },
   {
    "workload": "escaped_medium",
@@ -734,7 +768,7 @@
    "metric": "first_parse",
    "bytes": 11430,
    "targets": 1,
-   "best_s": 0.000875124940648675
+   "best_s": 0.0008550409693270922
   },
   {
    "workload": "escaped_medium",
@@ -742,7 +776,7 @@
    "metric": "first_use",
    "bytes": 11430,
    "targets": 1,
-   "best_s": 0.002904958091676235
+   "best_s": 0.0029301249887794256
   },
   {
    "workload": "escaped_medium",
@@ -750,7 +784,7 @@
    "metric": "cold_construct",
    "bytes": 11430,
    "targets": 1,
-   "best_s": 0.00665508396923542
+   "best_s": 0.0065201660618186
   },
   {
    "workload": "escaped_medium",
@@ -758,7 +792,7 @@
    "metric": "cold_first_parse",
    "bytes": 11430,
    "targets": 1,
-   "best_s": 0.0009543329942971468
+   "best_s": 0.0009517499711364508
   },
   {
    "workload": "escaped_medium",
@@ -766,7 +800,7 @@
    "metric": "cold_first_use",
    "bytes": 11430,
    "targets": 1,
-   "best_s": 0.007630334002897143
+   "best_s": 0.007482666056603193
   },
   {
    "workload": "escaped_medium",
@@ -774,7 +808,7 @@
    "metric": "parse",
    "bytes": 11430,
    "targets": 1,
-   "best_s": 0.0008454998023808002
+   "best_s": 0.0007990831509232521
   },
   {
    "workload": "json",
@@ -782,7 +816,7 @@
    "metric": "parse",
    "bytes": 133798,
    "targets": 1,
-   "best_s": 0.041062291944399476
+   "best_s": 0.04099345812574029
   },
   {
    "workload": "calc",
@@ -790,7 +824,7 @@
    "metric": "parse",
    "bytes": 84550,
    "targets": 720,
-   "best_s": 0.03765370906330645
+   "best_s": 0.037814625073224306
   },
   {
    "workload": "json",
@@ -798,7 +832,7 @@
    "metric": "parse",
    "bytes": 133798,
    "targets": 1,
-   "best_s": 0.11487850011326373
+   "best_s": 0.11786879110150039
   },
   {
    "workload": "calc",
@@ -806,7 +840,7 @@
    "metric": "parse",
    "bytes": 84550,
    "targets": 720,
-   "best_s": 0.12044370896182954
+   "best_s": 0.12276495806872845
   },
   {
    "workload": "ambig",
@@ -814,7 +848,7 @@
    "metric": "parse",
    "bytes": 324,
    "targets": 12,
-   "best_s": 0.005560499848797917
+   "best_s": 0.00547383283264935
   },
   {
    "workload": "ambig_resolve",
@@ -822,7 +856,7 @@
    "metric": "parse",
    "bytes": 324,
    "targets": 12,
-   "best_s": 0.0031182090751826763
+   "best_s": 0.002986624836921692
   },
   {
    "workload": "c",
@@ -830,7 +864,7 @@
    "metric": "parse",
    "bytes": 44023,
    "targets": 337,
-   "best_s": 0.2052730000577867
+   "best_s": 0.20492404187098145
   },
   {
    "workload": "ambig_resolve",
@@ -838,7 +872,7 @@
    "metric": "parse",
    "bytes": 324,
    "targets": 12,
-   "best_s": 0.0014647080097347498
+   "best_s": 0.0014747909735888243
   },
   {
    "workload": "c",
@@ -846,7 +880,15 @@
    "metric": "parse",
    "bytes": 44023,
    "targets": 337,
-   "best_s": 0.09380437480285764
+   "best_s": 0.09447337593883276
+  },
+  {
+   "workload": "atis_resolve",
+   "lib": "spark-parser",
+   "metric": "parse",
+   "bytes": 744,
+   "targets": 10,
+   "best_s": 0.0861583340447396
   },
   {
    "workload": "ambig",
@@ -854,7 +896,7 @@
    "metric": "parse",
    "bytes": 324,
    "targets": 12,
-   "best_s": 0.07320804102346301
+   "best_s": 0.07326395879499614
   },
   {
    "workload": "ambig_resolve",
@@ -862,7 +904,7 @@
    "metric": "parse",
    "bytes": 324,
    "targets": 12,
-   "best_s": 0.028603625018149614
+   "best_s": 0.02830716618336737
   },
   {
    "workload": "c",
@@ -870,7 +912,23 @@
    "metric": "parse",
    "bytes": 44023,
    "targets": 337,
-   "best_s": 3.415664292871952
+   "best_s": 3.375880168983713
+  },
+  {
+   "workload": "atis",
+   "lib": "nltk",
+   "metric": "parse",
+   "bytes": 744,
+   "targets": 10,
+   "best_s": 3.8287412519566715
+  },
+  {
+   "workload": "atis_resolve",
+   "lib": "nltk",
+   "metric": "parse",
+   "bytes": 744,
+   "targets": 10,
+   "best_s": 4.003788626985624
   }
  ]
 }
