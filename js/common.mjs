@@ -44,8 +44,8 @@ export const setMember = (o, k, v) => {
 // Earley takes no embedded transformer: parse to a tree, then walk it bottom
 // up. Each rule's callback gets its node's walked children, as a Transformer's
 // method would, and tokens pass through. A plain recursive walk, not
-// Hyperlark's `Transformer` class: in 0.1.0-beta.5 the class takes 17-27%
-// longer than this walk on these workloads.
+// Hyperlark's `Transformer` class: in 0.1.0-beta.5 the class takes 17% longer
+// than this walk on calc, and 24% longer on json.
 export const treeWalk = (callbacks) => {
   const walk = (node) => {
     if (node === null || typeof node !== "object" || node.data === undefined) return node;
@@ -53,6 +53,20 @@ export const treeWalk = (callbacks) => {
     return Object.hasOwn(callbacks, node.data) ? callbacks[node.data](children) : { data: node.data, children, meta: node.meta };
   };
   return walk;
+};
+
+// A walk for a tree that holds every parse (ambiguity: "explicit"), in which
+// the parses share nodes. `visit(node, walk)` returns a node's result, and
+// calls `walk` on its children. The walk keeps each result, so it visits a
+// shared node once.
+export const everyParseWalk = (visit) => (root) => {
+  const results = new Map();
+  const walk = (node) => {
+    let result = results.get(node);
+    if (result === undefined) results.set(node, (result = visit(node, walk)));
+    return result;
+  };
+  return walk(root);
 };
 
 export const hl = (grammar, opts) => new Lark(grammar, opts);

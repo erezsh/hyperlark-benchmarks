@@ -3,7 +3,7 @@
 // and <name>.json, with the rules, the texts and each text's tokens as
 // [terminal, text] pairs. A tree is [rule, child, ...] arrays with
 // [terminal, text] at the leaves.
-import { INPUTS, hl, load, read } from "./common.mjs";
+import { INPUTS, everyParseWalk, hl, load, read } from "./common.mjs";
 import path from "node:path";
 import { isDeepStrictEqual } from "node:util";
 
@@ -48,11 +48,11 @@ export function hyperlarkChosen(name) {
 // a parse of each child.
 export function hyperlarkEvery(name) {
   const p = hl(file(name, "lark"), { parser: "earley", lexer: "basic", ambiguity: "explicit" });
-  const every = (node) => {
+  const every = everyParseWalk((node, walk) => {
     if (node.data === undefined) return [[node.type, String(node.value)]];
-    if (node.data === "_ambig") return node.children.flatMap(every);
-    return product([[node.data], ...node.children.map(every)]);
-  };
+    const children = node.children.map((child) => walk(child));
+    return node.data === "_ambig" ? children.flat() : product([[node.data], ...children]);
+  });
   return (t) => every(p.parse(t));
 }
 

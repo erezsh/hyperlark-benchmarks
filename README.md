@@ -116,12 +116,12 @@ finished, and `run.sh` exits non-zero.
      symbol, each node and its children's symbols are a rule, and its
      tokens, read left to right, are the declaration's tokens.
    - The ATIS workloads, in every leg: in `atis`, the result is every parse
-     of each sentence, each parse as a tree of its own. There must be as
-     many trees as the number published for the sentence, no two trees
-     may be the same, and each tree must be a parse of the sentence under
-     the grammar, by the same rules as in `c`. In `atis_resolve`, each
-     library returns the one parse that it chooses for each sentence, and
-     that tree must be a parse of the sentence in the same way.
+     of each sentence, one tree for each parse. There must be as many
+     trees as the number published for the sentence, no two trees may be
+     the same, and each tree must be a parse of the sentence under the
+     grammar, by the same rules as in `c`. In `atis_resolve`, each library
+     returns the one parse that it chooses for each sentence, and that
+     tree must be a parse of the sentence in the same way.
 
    A library that fails the check or raises an error is not timed. It is
    listed under `failed` in its leg's JSON and in the report, and `run.sh`
@@ -194,21 +194,28 @@ finished, and `run.sh` exits non-zero.
 - In `ambig`, the libraries return a line's parses in three forms.
   Hyperlark, Lark and parglare return a shared form: one tree or forest for
   a line, in which a node holds the alternatives at one point (`_ambig` in
-  Hyperlark and Lark, `Parent` in parglare). The transformer, fold or
-  visitor combines the alternatives' values. NLTK, bnf and rustemo give one
-  tree for each parse, 13,818 trees over the 12 lines, and the harness
-  builds the value of each tree. nearley gives no trees. Its postprocessors,
-  which are functions that the harness's grammar attaches to each rule,
-  build the value of each parse during the parse, so `results` holds the
-  13,818 values. When several parses share a part, nearley builds the value
-  of that part once and reuses it.
+  Hyperlark and Lark, `Parent` in parglare). The transformer, walk, fold or
+  visitor combines the alternatives' values. The parses share parts of that
+  tree or forest. In Python, the transformer for Hyperlark and Lark goes
+  below a shared node only once. It still calls the callback of a shared
+  node once for each parent of that node. The JavaScript walk visits a
+  shared node once, and parglare's visitor computes it once. In Rust,
+  Hyperlark's fold goes over a shared part again for each path that leads to
+  it. NLTK, bnf and rustemo give one tree for each parse, 13,818 trees over
+  the 12 lines, and the harness builds the value of each tree. nearley gives
+  no trees. Its postprocessors, which are functions that the harness's
+  grammar attaches to each rule, build the value of each parse during the
+  parse, so `results` holds the 13,818 values. When several parses share a
+  part, nearley builds the value of that part once and reuses it.
 - In `atis`, every library ends with the same 4,725 trees. Hyperlark and Lark
   return one shared tree that holds all the parses of a sentence, and the
   transformer, walk or fold builds the tree of each parse from it. NLTK and
   bnf yield one tree for each parse, and the harness builds its own form of
   each. nearley's postprocessors build the trees during the parse. In Python
   and JavaScript, the trees that the transformer, the walk and nearley build
-  can share their common parts. In Rust, each tree owns all its nodes.
+  can share their common parts. In Rust, each tree owns all its nodes. As in
+  `ambig`, Hyperlark's fold goes over a shared part again for each path that
+  leads to it.
 - A run measures one machine, and milliseconds differ between machines.
   Compare rows within a table.
 
@@ -315,14 +322,14 @@ each line's number.
 | Hyperlark LALR, Lark LALR | A transformer passed to `Lark(..., parser="lalr", transformer=...)` computes the result during the parse. No tree is built. |
 | lark-cython 0.0.17 | Lark's LALR with lark-cython's parser and lexer (a plugin). The same transformer runs during the parse. It reads each number token's `value`, because lark-cython's tokens are not `str`. |
 | Hyperlark Earley, Lark Earley | Parse to a tree, then the same transformer. |
-| Hyperlark Earley, Lark Earley, `ambig` | Earley with each library's default lexer and `ambiguity="explicit"`, which keeps every parse under `_ambig` nodes. Then a transformer that turns each `_ambig` node into the values of its parses. |
+| Hyperlark Earley, Lark Earley, `ambig` | Earley with each library's default lexer and `ambiguity="explicit"`, which keeps every parse under `_ambig` nodes. Then `Transformer_InPlaceRecursive`, from each library's `visitors` module, turns each `_ambig` node into the values of its parses. It replaces each node's children with their results, so it goes only once below a node that several parses share. |
 | Hyperlark Earley, Lark Earley, `ambig_resolve` | Earley with each library's default lexer and the default `ambiguity="resolve"`, which keeps one parse. Then a transformer that returns that parse as nested `[operator, left, right]` lists. |
 | Hyperlark Earley, Lark Earley, `c` | Earley with the `basic` lexer and the default `ambiguity="resolve"`. A transformer returns the parse as nested `[rule, child, ...]` lists, with `[terminal, text]` at the leaves. |
-| Hyperlark Earley, Lark Earley, `atis` | Earley with the `basic` lexer, which finds each word's category, and `ambiguity="explicit"`, which keeps every parse under `_ambig` nodes. A transformer turns each node into the list of its parses: a rule's node has one for each way to choose a parse of each child, and an `_ambig` node has those of all its alternatives. |
+| Hyperlark Earley, Lark Earley, `atis` | Earley with the `basic` lexer, which finds each word's category, and `ambiguity="explicit"`, which keeps every parse under `_ambig` nodes. The transformer is `Transformer_InPlaceRecursive`, as in `ambig`. It turns each node into the list of its parses: a rule's node has one for each way to choose a parse of each child, and an `_ambig` node has those of all its alternatives. |
 | Hyperlark Earley, Lark Earley, `atis_resolve` | As in `c`. |
 | sly 0.5 | LALR reduce actions. |
 | parsimonious 0.11.0 | A PEG tree, then a plain walk. |
-| parglare 0.22.0 | GLR. A parse returns a forest, in which a `Parent` node holds the alternatives at one point. In `ambig`, parglare's own `visitor` combines the values of each node's alternatives, as the `_ambig` transformer does for Hyperlark and Lark. The `visitor` computes each node of the forest only once, while the transformer computes a shared part of the tree again each time that it reaches it. In `ambig_resolve`, the grammar's actions run over the first tree. |
+| parglare 0.22.0 | GLR. A parse returns a forest, in which a `Parent` node holds the alternatives at one point. In `ambig`, parglare's own `visitor` combines the values of each node's alternatives, as the `_ambig` transformer does for Hyperlark and Lark. The `visitor` computes each node of the forest only once. In `ambig_resolve`, the grammar's actions run over the first tree. |
 | parglare, `c` | GLR, on a list of tokens that the harness's regular expression finds in the timed loop. Each terminal's recognizer takes the next token if it is that terminal. parglare's own lexer tries only the tokens that the parser expects at a point, so after `(length)` read as a cast it takes `&&` as two `&`, where C's lexer takes the longest token wherever it is. Actions build the lists over the forest's first tree. It has no ATIS rows, because its GLR tables for ATIS did not finish building in ten minutes. |
 | spark-parser 1.9.0, `ambig_resolve` | Earley, on the tokens of its own scanner. It chooses one parse itself: among the rules that complete at the same point, it takes the one with the shorter right-hand side, and then the one whose rule method's name sorts first. The rule methods build the `[operator, left, right]` lists. It returns one parse only, so it has no `ambig` row. |
 | spark-parser, `c` | Earley, on the tokens that the same regular expression finds in the timed loop. It chooses one parse by its own rule, as in `ambig_resolve`. |
@@ -336,20 +343,20 @@ each line's number.
 |---|---|
 | Hyperlark LALR | A transformer passed to `Lark`. |
 | `hyperlark-tree` | Parse to a tree, then a plain walk. |
-| Hyperlark Earley | Parse to a tree, then a plain recursive walk that calls a `Transformer`'s callbacks. In 0.1.0-beta.5, Hyperlark's `Transformer` class takes 17% to 27% longer than the plain walk on these workloads (calc 1.17x, json 1.24x, ambig 1.27x). |
+| Hyperlark Earley | Parse to a tree, then a plain recursive walk that calls a `Transformer`'s callbacks. In 0.1.0-beta.5, Hyperlark's `Transformer` class takes 17% longer than the plain walk on calc and 24% longer on json. |
 | `hyperlark-earley-basic` | The same, with the `basic` lexer. This is the like-for-like row against `nearley`. |
 | `hyperlark-earley-complete` | The same, with the `dynamic_complete` lexer. This is the like-for-like row against `nearley-scannerless`. |
 | peggy 4.2.0, chevrotain 11.2.0 | Grammar actions. |
 | nearley 2.20.1 | Postprocessors, on the tokens of a small lexer. |
 | `nearley-scannerless` | The same on characters, with no lexer, so it considers every way to split the input. |
-| Hyperlark, `ambig` | Earley with the `basic` lexer and `ambiguity: "explicit"`, which keeps every parse under `_ambig` nodes. The walk turns each `_ambig` node into the values of its parses. |
+| Hyperlark, `ambig` | Earley with the `basic` lexer and `ambiguity: "explicit"`, which keeps every parse under `_ambig` nodes. The walk turns each `_ambig` node into the values of its parses. It keeps each node's result in a `Map`, so a node that several parses share is visited only once. The walk is the harness's own, because Hyperlark's JavaScript package has no class that does this. |
 | nearley, `ambig` | Every parse in `results`. Postprocessors build each one, on the tokens of a small lexer. |
 | Hyperlark, `ambig_resolve` | Earley with the `basic` lexer and the default `ambiguity: "resolve"`, which keeps one parse. The walk returns that parse as nested `[operator, left, right]` arrays. |
 | nearley, `ambig_resolve` | nearley has no way to keep only one parse: `results` holds every parse, and the harness takes the first. Postprocessors build each parse as arrays, on the tokens of a small lexer. |
 | lezer (`@lezer/lr` 1.4.13), `ambig_resolve` | LR. It splits into parallel parses (GLR) only at the grammar's `~` markers, and it keeps only a few of them, so it returns one parse, which it chooses. A cursor walk turns the tree into `[operator, left, right]` arrays. The harness builds the parser from a grammar string when it starts, with `@lezer/generator` 1.8.1. It returns one parse only, so it has no `ambig` row. |
 | Hyperlark, `c` | Earley with the `basic` lexer and the default `ambiguity: "resolve"`. A walk returns the parse as nested arrays, in the form of Python's lists. |
 | nearley, `c` | On the tokens of a lexer that is built from the same terminals and takes the longest token. Postprocessors build each parse as arrays, and the harness takes the first, as in `ambig_resolve`. |
-| Hyperlark, `atis` | Earley with the `basic` lexer, which finds each word's category, and `ambiguity: "explicit"`, which keeps every parse under `_ambig` nodes. The walk turns each node into the array of its parses: a rule's node has one for each way to choose a parse of each child, and an `_ambig` node has those of all its alternatives. |
+| Hyperlark, `atis` | Earley with the `basic` lexer, which finds each word's category, and `ambiguity: "explicit"`, which keeps every parse under `_ambig` nodes. The walk turns each node into the array of its parses: a rule's node has one for each way to choose a parse of each child, and an `_ambig` node has those of all its alternatives. It keeps each node's result in a `Map`, as in `ambig`. |
 | Hyperlark, `atis_resolve` | As in `c`. |
 | nearley, `atis` and `atis_resolve` | On the tokens of a lexer that looks up each word's category. Postprocessors build each parse as arrays. `atis` takes every parse in `results`. `atis_resolve` takes the first, but nearley always builds every parse. |
 | `JSON.parse` | Native. It is there for scale. |

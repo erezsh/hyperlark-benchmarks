@@ -1,6 +1,6 @@
 // The ATIS workloads, on the grammar and sentences that tools/atis.py writes
-// to inputs/atis/. `atis` returns every parse of each sentence, each a tree of
-// its own: as many as the number published with the sentence, all different,
+// to inputs/atis/. `atis` returns every parse of each sentence, one tree for
+// each: as many as the number published with the sentence, all different,
 // and all parses of the sentence under the grammar. `atis_resolve` returns
 // the one parse that the library chooses. The grammar's terminals are the
 // word categories.

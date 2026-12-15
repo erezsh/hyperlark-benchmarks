@@ -83,11 +83,22 @@ def lalr(module, grammar, make_t, **options):
     return p.parse
 
 
+def every_parse_transformer(module):
+    """The library's transformer class for a tree that holds every parse
+    (`ambiguity="explicit"`). The parses share subtrees in it, and
+    `Transformer` goes below a shared node again for each path to it. This
+    class replaces a node's children with their results, so it goes below
+    each node once, as long as no callback returns a Tree or a Token: it
+    would transform that result again."""
+    return importlib.import_module(f"{module}.visitors").Transformer_InPlaceRecursive
+
+
 def earley(module, grammar, make_t, **options):
     # Earley takes no embedded transformer: parse to a tree, then transform it.
     mod = importlib.import_module(module)
     p = mod.Lark(read(GRAMMARS / grammar), parser="earley", maybe_placeholders=False, **options)
-    t = make_t(mod.Transformer)()
+    every = options.get("ambiguity") == "explicit"
+    t = make_t(every_parse_transformer(module) if every else mod.Transformer)()
     return lambda text: t.transform(p.parse(text))
 
 

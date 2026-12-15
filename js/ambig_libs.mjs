@@ -4,7 +4,7 @@
 // sorted. `ambig_resolve` returns one parse of each line, as
 // [operator, left, right] arrays; lezer has only this row. Which parse a library chooses is up to it,
 // so the check is that the result is a parse of its line.
-import { GRAMMARS, hl, load, read, treeWalk } from "./common.mjs";
+import { everyParseWalk, GRAMMARS, hl, load, read, treeWalk } from "./common.mjs";
 import path from "node:path";
 import { isDeepStrictEqual } from "node:util";
 
@@ -55,14 +55,13 @@ export function ambigRows(bench) {
   // nodes; the walk turns each node into the values of its parses.
   bench("ambig", "hyperlark", () => {
     const p = hl(ambigGrammar, { parser: "earley", lexer: "basic", ambiguity: "explicit" });
-    const tf = treeWalk({
-      start: (c) => c[0],
-      number: (c) => [Number(c[0].value)],
-      add: (c) => cross(c[0], c[1], "+"),
-      mul: (c) => cross(c[0], c[1], "*"),
-      _ambig: (c) => c.flat(),
+    const values = everyParseWalk(({ data, children: c }, walk) => {
+      if (data === "number") return [Number(c[0].value)];
+      if (data === "add") return cross(walk(c[0]), walk(c[1]), "+");
+      if (data === "mul") return cross(walk(c[0]), walk(c[1]), "*");
+      return c.flatMap((child) => walk(child)); // _ambig, and start's one child
     });
-    return (t) => ascending(tf(p.parse(t)));
+    return (t) => ascending(values(p.parse(t)));
   });
 
   // The default, ambiguity: "resolve", leaves the one parse that Earley chooses.

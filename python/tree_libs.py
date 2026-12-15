@@ -6,7 +6,7 @@ lists with [terminal, text] at the leaves.
 
 `*_chosen` builds a function that returns the one parse of a text that the
 library chooses, and `*_every` one that returns the list of all its parses,
-each a tree of its own.
+one tree for each. Trees in that list can share subtrees.
 
 Hyperlark and Lark use Earley with the basic lexer, on <name>.lark. With
 `ambiguity="explicit"` the parses of a text share one tree, in which an
@@ -20,7 +20,7 @@ import importlib
 import itertools
 import json
 
-from common import INPUTS, read
+from common import INPUTS, every_parse_transformer, read
 
 
 def data(name):
@@ -73,9 +73,9 @@ def lark_chosen(module, name):
 
 
 def lark_every(module, name):
-    mod, parser = lark_parser(module, name, ambiguity="explicit")
+    _, parser = lark_parser(module, name, ambiguity="explicit")
 
-    class Every(mod.Transformer):
+    class Every(every_parse_transformer(module)):
         """A node becomes the list of its parses: one for each way to take a
         parse of each child."""
         def __default__(self, data, children, meta):
