@@ -2,6 +2,7 @@
 name = "hyperlark-benchmarks-rust"
 version = "0.0.0"
 edition = "2021"
+license = "MIT"
 publish = false
 # src/main.rs runs the binary of each library (src/bin/).
 default-run = "hyperlark-benchmarks-rust"

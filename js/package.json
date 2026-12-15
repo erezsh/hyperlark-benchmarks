@@ -1,6 +1,7 @@
 {
   "name": "hyperlark-benchmarks-js",
   "private": true,
+  "license": "MIT",
   "type": "module",
   "description": "Hyperlark (WASM) against peggy, chevrotain and nearley.",
   "engines": {
